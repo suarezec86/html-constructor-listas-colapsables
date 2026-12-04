@@ -2484,6 +2484,11 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
 
       // Incluir las secciones también como HTML inicial. Así el contenido
       // aparece incluso si el navegador bloquea o falla al ejecutar el script.
+      const sectionTypography = appState.sectionTypography || DEFAULT_STATE.sectionTypography;
+      const sectionFontFamily = escapeHTML(sectionTypography.fontFamily || "CIBFont Sans");
+      const sectionTitleSize = Number(sectionTypography.titleSize) || 17;
+      const sectionContentSize = Number(sectionTypography.contentSize) || 15.5;
+
       const sectionsMarkup = appState.sections.map((section) => {
         const isOpen = Boolean(section.isOpen);
         const iconMarkup = section.svgIcon && section.svgIcon.trim()
@@ -2491,12 +2496,12 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
           : `<span class="accordion-step-dot"></span>`;
         return `<article class="accordion-item${isOpen ? " open" : ""}">
           <div class="accordion-header-row">
-            <button type="button" class="accordion-trigger" aria-expanded="${isOpen ? "true" : "false"}">
+            <button type="button" class="accordion-trigger" aria-expanded="${isOpen ? "true" : "false"}" style="font-family:\"${sectionFontFamily}\", Arial, sans-serif;font-size:${sectionTitleSize}px">
               <span class="accordion-title-wrap">${iconMarkup}<span>${escapeHTML(section.title || "")}</span></span>
               <span class="accordion-chevron" aria-hidden="true">⌄</span>
             </button>
           </div>
-          <div class="accordion-panel">${section.content || ""}</div>
+          <div class="accordion-panel" style="font-family:\"${sectionFontFamily}\", Arial, sans-serif;font-size:${sectionContentSize}px">${section.content || ""}</div>
         </article>`;
       }).join("\n");
 
@@ -2783,8 +2788,8 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "accordion-trigger";
-        btn.style.fontFamily = ${JSON.stringify(appState.sectionTypography.fontFamily)};
-        btn.style.fontSize = ${Number(appState.sectionTypography.titleSize)} + "px";
+        btn.style.fontFamily = ${JSON.stringify((appState.sectionTypography && appState.sectionTypography.fontFamily) || "CIBFont Sans") } + ", Arial, sans-serif";
+        btn.style.fontSize = ${Number((appState.sectionTypography && appState.sectionTypography.titleSize) || 17)} + "px";
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         const iconLead = (sec.svgIcon && sec.svgIcon.trim())
           ? '<span class="accordion-custom-svg" aria-hidden="true">' + sec.svgIcon.trim() + '</span>'
@@ -2798,8 +2803,8 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         });
         const panel = document.createElement("div");
         panel.className = "accordion-panel";
-        panel.style.fontFamily = ${JSON.stringify(appState.sectionTypography.fontFamily)};
-        panel.style.fontSize = ${Number(appState.sectionTypography.contentSize)} + "px";
+        panel.style.fontFamily = ${JSON.stringify((appState.sectionTypography && appState.sectionTypography.fontFamily) || "CIBFont Sans") } + ", Arial, sans-serif";
+        panel.style.fontSize = ${Number((appState.sectionTypography && appState.sectionTypography.contentSize) || 15.5)} + "px";
         panel.innerHTML = highlightHtml(sec.content || "", rawQ);
         const headerRow = document.createElement("div");
         headerRow.className = "accordion-header-row";
