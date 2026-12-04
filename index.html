@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constructor Visual de Procesos</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES CSS DINÁMICAS (CONTROLADAS POR EL PANEL DE COLORES HEX)
+       ========================================================================== */
+    :root {
+      --color-page-bg: #f1f5f9;
+      --color-card-bg: #ffffff;
+      --color-title: #0f172a;
+      --color-subtitle: #475569;
+      --color-disclaimer-bg: #eff6ff;
+      --color-disclaimer-border: #bfdbfe;
+      --color-disclaimer-text: #1e3a8a;
+      --color-search-bg: #ffffff;
+      --color-search-border: #cbd5e1;
+      --color-search-text: #0f172a;
+      --color-accordion-header-bg: #f8fafc;
+      --color-accordion-header-hover: #f1f5f9;
+      --color-accordion-title: #0f172a;
+      --color-accordion-body-bg: #ffffff;
+      --color-accordion-body-text: #334155;
+      --color-accordion-border: #e2e8f0;
+      --color-accent: #2563eb;
+      --color-highlight-bg: #fef08a;
+      --color-highlight-text: #854d0e;
+
+      /* Variables del Panel de Control Lateral */
+      --panel-bg: #0f172a;
+      --panel-surface: #1e293b;
+      --panel-surface-hover: #334155;
+      --panel-border: #334155;
+      --panel-text: #f8fafc;
+      --panel-muted: #94a3b8;
+      --panel-accent: #3b82f6;
+      --panel-danger: #ef4444;
+      --panel-success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: "CIBFont Sans", Arial, sans-serif;
+      background-color: var(--color-page-bg);
+      color: var(--color-title);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       LAYOUT DIVIDIDO (PANEL IZQUIERDO + VISTA PREVIA DERECHA)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Panel de Control Izquierdo */
+    .control-sidebar {
+      font-family: Arial, sans-serif;
+      width: 440px;
+      min-width: 340px;
+      max-width: 100vw;
+      background-color: var(--panel-bg);
+      color: var(--panel-text);
+      border-right: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 30;
+      transition: transform 0.25s ease;
+    }
+
+    .control-sidebar button,
+    .control-sidebar input,
+    .control-sidebar select,
+    .control-sidebar textarea {
+      font-family: inherit;
+    }
+
+    .sidebar-header {
+      padding: 16px 20px;
+      background-color: #020617;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .sidebar-title-group h2 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .sidebar-title-group span {
+      font-size: 11px;
+      color: var(--panel-muted);
+      display: block;
+    }
+
+    /* Pestañas de navegación del panel */
+    .sidebar-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: #0b1120;
+      padding: 6px;
+      gap: 6px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--panel-muted);
+      padding: 9px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background-color: var(--panel-surface);
+      color: #ffffff;
+      border-color: var(--panel-border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Contenido desplazable del panel */
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 28px;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #0f172a;
+    }
+
+    .sidebar-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-body::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .sidebar-body::-webkit-scrollbar-thumb {
+      background-color: #475569;
+      border-radius: 6px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Formularios e Inputs del Panel */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--panel-muted);
+      font-weight: 400;
+    }
+
+    .editor-input, .editor-textarea {
+      width: 100%;
+      background-color: var(--panel-surface);
+      border: 1px solid var(--panel-border);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .editor-input:focus, .editor-textarea:focus {
+      outline: none;
+      border-color: var(--panel-accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .editor-textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    /* Control de Logo */
+    .logo-upload-box {
+      background-color: var(--panel-surface);
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .logo-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      background-color: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      background-color: #475569;
+      color: #ffffff;
+    }
+
+    .btn-sm.danger {
+      background-color: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-sm.danger:hover {
+      background-color: rgba(239, 68, 68, 0.28);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       TARJETAS DE SECCIONES COLAPSABLES EN EL PANEL DE CONTROL
+       ========================================================================== */
+    .section-editor-card {
+      background-color: var(--panel-surface);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .section-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .section-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #93c5fd;
+      background-color: rgba(59, 130, 246, 0.15);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .section-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background-color: #0f172a;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-action-btn:hover:not(:disabled) {
+      background-color: #334155;
+      color: #ffffff;
+      border-color: #64748b;
+    }
+
+    .icon-action-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-action-btn.delete:hover:not(:disabled) {
+      background-color: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .section-typography-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .section-typography-grid .form-group { min-width: 0; }
+    .section-typography-grid .editor-input { min-width: 0; }
+
+    /* Barra de herramientas de formato de texto (Negrita, Cursiva, etc.) */
+    .rich-editor-wrapper {
+      border: 1px solid #475569;
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: #0f172a;
+    }
+
+    .rich-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 8px;
+      background-color: #162032;
+      border-bottom: 1px solid #334155;
+    }
+
+    .format-btn {
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .format-btn:hover {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    .format-btn.active {
+      background-color: var(--panel-accent);
+      color: #ffffff;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 16px;
+      background-color: #334155;
+      margin: 0 3px;
+    }
+
+    .rich-editable-area {
+      min-height: 100px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #f8fafc;
+      outline: none;
+    }
+
+    .rich-editable-area:empty:before {
+      content: attr(data-placeholder);
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .rich-editable-area ul, .rich-editable-area ol {
+      padding-left: 20px;
+      margin: 6px 0;
+    }
+
+    .btn-add-section {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px dashed #3b82f6;
+      background-color: rgba(59, 130, 246, 0.12);
+      color: #93c5fd;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-add-section:hover {
+      background-color: rgba(59, 130, 246, 0.24);
+      color: #ffffff;
+      border-style: solid;
+    }
+
+    /* ==========================================================================
+       CONTROLES DE COLORES HEX
+       ========================================================================== */
+    .color-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-top: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--panel-surface);
+      border: 1px solid var(--panel-border);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .color-row-label {
+      font-size: 12px;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .color-inputs-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-picker-native {
+      width: 30px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .color-picker-native::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-picker-native::-webkit-color-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+    }
+
+    .hex-text-input {
+      width: 82px;
+      background-color: #0f172a;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .hex-text-input:focus {
+      outline: none;
+      border-color: var(--panel-accent);
+    }
+
+    /* Footer del panel izquierdo (Exportar / Guardar) */
+    .sidebar-footer {
+      padding: 14px 20px;
+      background-color: #020617;
+      border-top: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-primary-export {
+      width: 100%;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary-export:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary-export:active {
+      transform: scale(0.99);
+    }
+
+    /* ==========================================================================
+       ZONA DERECHA: VISTA PREVIA EN VIVO DE LA WEB DE PROCESOS
+       ========================================================================== */
+    .preview-pane {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      background-color: var(--color-page-bg);
+      transition: background-color 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra flotante superior solo para móviles / alternar vista */
+    .mobile-bar {
+      display: none;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .preview-container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 44px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* 1. Título Superior y 2. Subtítulo */
+    .doc-header-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .doc-main-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--color-title);
+      word-break: break-word;
+    }
+
+    .doc-subtitle {
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--color-subtitle);
+      max-width: 720px;
+      word-break: break-word;
+    }
+
+    /* 3. Bloque de Logo + Disclaimer de texto */
+    .logo-disclaimer-card {
+      background-color: var(--color-disclaimer-bg);
+      border: 1px solid var(--color-disclaimer-border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .doc-logo-wrapper {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .doc-logo-wrapper img,
+    .doc-logo-wrapper svg {
+      width: 72px;
+      height: auto;
+      max-height: 96px;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .doc-disclaimer-text {
+      font-size: 0.925rem;
+      line-height: 1.55;
+      color: var(--color-disclaimer-text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* 4. Barra de Búsqueda */
+    .search-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-bar-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-icon-left {
+      position: absolute;
+      left: 16px;
+      color: var(--color-subtitle);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .doc-search-input {
+      width: 100%;
+      padding: 14px 44px 14px 46px;
+      font-size: 1rem;
+      font-family: inherit;
+      background-color: var(--color-search-bg);
+      color: var(--color-search-text);
+      border: 2px solid var(--color-search-border);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    /* Evita la X nativa del navegador; se conserva el botón personalizado de la derecha. */
+    .doc-search-input::-webkit-search-cancel-button,
+    .doc-search-input::-webkit-search-decoration,
+    .doc-search-input::-webkit-search-results-button,
+    .doc-search-input::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+    .doc-search-input { appearance: none; -webkit-appearance: none; }
+
+    .doc-search-input::placeholder {
+      color: var(--color-subtitle);
+      opacity: 0.7;
+    }
+
+    .doc-search-input:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background-color: rgba(100, 116, 139, 0.16);
+      color: var(--color-search-text);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    .search-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--color-subtitle);
+      padding: 0 4px;
+    }
+
+    .expand-all-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--color-accent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .text-link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* 5. Lista de Secciones Colapsables (Acordeones) */
+    .accordions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .accordion-item {
+      border: 1px solid var(--color-accordion-border);
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: var(--color-card-bg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .accordion-item:hover {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      text-align: left;
+      background-color: var(--color-accordion-header-bg);
+      color: var(--color-accordion-title);
+      border: none;
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: background-color 0.15s ease;
+    }
+
+    .accordion-trigger:hover {
+      background-color: var(--color-accordion-header-hover);
+    }
+
+    .accordion-header-row {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      background-color: var(--color-accordion-header-bg);
+    }
+
+    .accordion-header-row .accordion-trigger {
+      padding-right: 140px;
+    }
+
+    .accordion-header-row .accordion-trigger { position: relative; }
+    .accordion-header-row .accordion-chevron {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .accordion-item.open .accordion-header-row .accordion-chevron {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .accordion-copy-btn {
+      position: absolute;
+      z-index: 2;
+      right: 60px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--color-accordion-border);
+      border-radius: 7px;
+      background: rgba(0, 0, 0, 0.04);
+      color: var(--color-accordion-title);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .accordion-copy-btn:hover {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: var(--color-accent);
+    }
+
+    .accordion-copy-btn svg { width: 15px; height: 15px; display: block; }
+    .accordion-copy-plain-btn { right: 96px; }
+
+    .accordion-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .accordion-custom-svg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      color: var(--color-accent);
+    }
+
+    .accordion-custom-svg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .accordion-step-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .accordion-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s ease;
+      color: var(--color-accordion-title);
+    }
+
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-panel {
+      display: none;
+      background-color: var(--color-accordion-body-bg);
+      color: var(--color-accordion-body-text);
+      padding: 18px 22px 20px;
+      border-top: 1px solid var(--color-accordion-border);
+      font-size: 0.97rem;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    .accordion-item.open .accordion-panel {
+      display: block;
+    }
+
+    .accordion-panel p {
+      margin-bottom: 10px;
+    }
+
+    .accordion-panel p:last-child {
+      margin-bottom: 0;
+    }
+
+    .accordion-panel ul, .accordion-panel ol {
+      padding-left: 22px;
+      margin: 8px 0;
+    }
+
+    .accordion-panel li {
+      margin-bottom: 4px;
+    }
+
+    mark.search-highlight {
+      background-color: var(--color-highlight-bg);
+      color: var(--color-highlight-text);
+      padding: 1px 3px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .empty-search-state {
+      text-align: center;
+      padding: 40px 20px;
+      background-color: var(--color-card-bg);
+      border: 1px dashed var(--color-accordion-border);
+      border-radius: 14px;
+      color: var(--color-subtitle);
+    }
+
+    /* Toast de notificación */
+    .toast-notification {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 1px solid #334155;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-notification.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       ESTILOS DE IMPRESIÓN / EXPORTACIÓN A PDF FINAL
+       ========================================================================== */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body, .app-shell, .preview-pane {
+        height: auto !important;
+        width: 100% !important;
+        overflow: visible !important;
+        background-color: var(--color-page-bg) !important;
+      }
+
+      .control-sidebar,
+      .mobile-bar,
+      .search-section,
+      .toast-notification,
+      .accordion-copy-btn {
+        display: none !important;
+      }
+
+      .preview-container {
+        max-width: 100% !important;
+        padding: 20px 16px !important;
+      }
+
+      .accordion-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .accordion-panel {
+        display: block !important;
+      }
+    }
+
+    /* ==========================================================================
+       RESPONSIVIDAD MÓVIL Y TABLET
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+      }
+
+      .mobile-bar {
+        display: flex;
+      }
+
+      .control-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 420px;
+        transform: translateX(-100%);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.45);
+      }
+
+      .control-sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      .logo-disclaimer-card {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .preview-container {
+        padding: 26px 16px 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- ======================================================================
+         PANEL DE CONTROL IZQUIERDO
+         ====================================================================== -->
+    <aside class="control-sidebar" id="controlSidebar" aria-label="Panel de control del constructor">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </div>
+          <div class="sidebar-title-group">
+            <h2>Constructor de Procesos</h2>
+          </div>
+        </div>
+        <button type="button" class="btn-sm" id="closeSidebarMobileBtn" style="display: none;" onclick="toggleMobileSidebar(false)">
+          ✕ Cerrar
+        </button>
+      </div>
+
+      <!-- Pestañas del Panel -->
+      <nav class="sidebar-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-header" role="tab" aria-selected="true">
+          <span>📝 Encabezado</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-sections" role="tab" aria-selected="false">
+          <span>📑 Secciones</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-colors" role="tab" aria-selected="false">
+          <span>🎨 Colores HEX</span>
+        </button>
+      </nav>
+
+      <!-- Cuerpo del Panel -->
+      <div class="sidebar-body">
+        <!-- PESTAÑA 1: ENCABEZADO (TÍTULO, SUBTÍTULO, LOGO, DISCLAIMER, BUSCADOR) -->
+        <div class="tab-panel active" id="tab-header" role="tabpanel">
+          <div class="form-group">
+            <label class="form-label" for="inputPageTitle">Título Superior</label>
+            <input type="text" id="inputPageTitle" class="editor-input" placeholder="Ej. Manual Operativo de Procesos" />
+          </div>
+          <div class="section-typography-grid header-typography-grid">
+            <div class="form-group">
+              <label class="form-label" for="titleFont">Fuente de título</label>
+              <select id="titleFont" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="titleSize">Tamaño (px)</label>
+              <input type="number" id="titleSize" class="editor-input" min="8" max="64" step="0.5" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputPageSubtitle">Subtítulo</label>
+            <input type="text" id="inputPageSubtitle" class="editor-input" placeholder="Ej. Guía estándar de procedimientos y lineamientos internos" />
+          </div>
+          <div class="section-typography-grid header-typography-grid">
+            <div class="form-group">
+              <label class="form-label" for="subtitleFont">Fuente de subtítulo</label>
+              <select id="subtitleFont" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="subtitleSize">Tamaño (px)</label>
+              <input type="number" id="subtitleSize" class="editor-input" min="8" max="64" step="0.5" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Logo Corporativo / Identificador</span>
+              <span class="form-hint" id="logoSizeLabel">72px</span>
+            </label>
+            <div class="logo-upload-box">
+              <div class="logo-actions-row">
+                <button type="button" class="btn-sm" onclick="restoreDefaultLogo()">
+                  🔄 Logo SVG defecto
+                </button>
+                <button type="button" class="btn-sm danger" id="hideLogoBtn" onclick="removeLogo()">
+                  ✕ Ocultar logo
+                </button>
+                <button type="button" class="btn-sm" id="showLogoBtn" onclick="showLogo()" style="display: none;">
+                  Mostrar logo
+                </button>
+              </div>
+              <div class="form-group" style="margin-top: 4px;">
+                <label class="form-label" for="inputLogoSvg">Pegar código SVG del Logo:</label>
+                <textarea id="inputLogoSvg" class="editor-textarea" rows="3" placeholder='<svg viewBox="0 0 24 24">...</svg>' style="font-family: monospace; font-size: 12px;"></textarea>
+              </div>
+              <div class="form-group" style="margin-top: 4px;">
+                <label class="form-label" for="inputLogoUrl">O pegar URL de imagen externa:</label>
+                <input type="text" id="inputLogoUrl" class="editor-input" placeholder="https://ejemplo.com/logo.png" />
+              </div>
+              <div class="form-group" style="margin-top: 4px;">
+                <label class="form-label" for="inputLogoSize">Ancho del Logo (px)</label>
+                <input type="range" id="inputLogoSize" min="36" max="180" value="72" style="width: 100%; accent-color: #3b82f6;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputDisclaimer">Texto del Disclaimer (junto al logo)</label>
+            <textarea id="inputDisclaimer" class="editor-textarea" rows="4" placeholder="Escribe aquí el aviso legal, alcance o nota aclaratoria..."></textarea>
+          </div>
+          <div class="section-typography-grid header-typography-grid">
+            <div class="form-group">
+              <label class="form-label" for="disclaimerFont">Fuente de disclaimer</label>
+              <select id="disclaimerFont" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="disclaimerSize">Tamaño (px)</label>
+              <input type="number" id="disclaimerSize" class="editor-input" min="8" max="64" step="0.5" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputSearchPlaceholder">Texto guía de la barra de búsqueda</label>
+            <input type="text" id="inputSearchPlaceholder" class="editor-input" placeholder="Buscar en títulos y contenido..." />
+          </div>
+          <div class="section-typography-grid header-typography-grid">
+            <div class="form-group">
+              <label class="form-label" for="searchFont">Fuente de texto de búsqueda</label>
+              <select id="searchFont" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="searchSize">Tamaño (px)</label>
+              <input type="number" id="searchSize" class="editor-input" min="8" max="64" step="0.5" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: SECCIONES COLAPSABLES (AGREGAR, ELIMINAR, SUBIR, BAJAR, NEGRITA, CURSIVA) -->
+        <div class="tab-panel" id="tab-sections" role="tabpanel">
+          <div class="section-editor-card" style="margin-bottom: 2px;">
+            <div class="form-label">Fuente y tamaño para todas las secciones</div>
+            <div class="section-typography-grid">
+              <div class="form-group">
+                <label class="form-label" for="sectionsFontFamily">Fuente de todas las secciones</label>
+                <select id="sectionsFontFamily" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sectionsTitleSize">Tamaño de títulos (px)</label>
+                <input type="number" id="sectionsTitleSize" class="editor-input" min="8" max="48" step="0.5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sectionsContentSize">Tamaño del contenido (px)</label>
+                <input type="number" id="sectionsContentSize" class="editor-input" min="8" max="48" step="0.5" />
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span class="form-label">Menús Colapsables (<span id="sectionCountBadge">0</span>)</span>
+            <button type="button" class="btn-sm" onclick="addNewSection()">+ Añadir sección</button>
+          </div>
+
+          <div id="sectionsEditorList" style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Renderizado dinámico mediante JS -->
+          </div>
+
+          <button type="button" class="btn-add-section" onclick="addNewSection()">
+            <span>＋ Agregar nueva sección colapsable</span>
+          </button>
+        </div>
+
+        <!-- PESTAÑA 3: PALETA DE COLORES HEX DE TODA LA PÁGINA -->
+        <div class="tab-panel" id="tab-colors" role="tabpanel">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span class="form-hint">Personaliza cada color en formato HEX</span>
+            <button type="button" class="btn-sm" onclick="resetDefaultColors()">↺ Restaurar colores</button>
+          </div>
+
+          <div id="colorsControlContainer" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Renderizado dinámico de los controles HEX -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie del Panel: Exportar HTML Final o Guardar/Cargar Proyecto -->
+      <div class="sidebar-footer">
+        <button type="button" class="btn-primary-export" onclick="exportFinalHTML()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Descargar HTML Final (sin panel)</span>
+        </button>
+        <button type="button" class="btn-primary-export" onclick="exportFinalPDF()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <polyline points="9 15 12 18 15 15"></polyline>
+          </svg>
+          <span>Descargar PDF Final</span>
+        </button>
+        <div class="footer-btn-row">
+          <button type="button" class="btn-sm" style="justify-content: center;" onclick="exportProjectJSON()">
+            💾 Guardar JSON
+          </button>
+          <button type="button" class="btn-sm" style="justify-content: center;" onclick="document.getElementById('importJsonInput').click()">
+            📂 Cargar JSON
+          </button>
+          <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         ZONA DERECHA: VISTA PREVIA EN TIEMPO REAL
+         ====================================================================== -->
+    <main class="preview-pane" id="previewPane">
+      <!-- Barra superior solo visible en pantallas pequeñas -->
+      <div class="mobile-bar">
+        <span style="font-size: 13px; font-weight: 700;">Vista Previa en Vivo</span>
+        <button type="button" class="btn-sm" onclick="toggleMobileSidebar(true)">⚙️ Editar Panel</button>
+      </div>
+
+      <div class="preview-container">
+        <!-- 1. Título y 2. Subtítulo -->
+        <header class="doc-header-block">
+          <h1 class="doc-main-title" id="previewTitle"></h1>
+          <p class="doc-subtitle" id="previewSubtitle"></p>
+        </header>
+
+        <!-- 3. Logo + Disclaimer de Texto -->
+        <section class="logo-disclaimer-card" id="previewDisclaimerCard" aria-label="Información y aviso">
+          <div class="doc-logo-wrapper" id="previewLogoContainer"></div>
+          <div class="doc-disclaimer-text" id="previewDisclaimer"></div>
+        </section>
+
+        <!-- 4. Barra de Búsqueda -->
+        <section class="search-section" aria-label="Buscador de procesos">
+          <div class="search-bar-wrapper">
+            <span class="search-icon-left" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              type="search"
+              id="previewSearchInput"
+              class="doc-search-input"
+              placeholder="Buscar en títulos y contenido de los procesos..."
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear-btn" id="searchClearBtn" title="Limpiar búsqueda" onclick="clearSearch()">✕</button>
+          </div>
+
+          <div class="search-meta-bar">
+            <span id="searchStatusText">Mostrando todas las secciones</span>
+            <div class="expand-all-controls">
+              <button type="button" class="text-link-btn" onclick="toggleAllAccordions(true)">Expandir todo</button>
+              <span>·</span>
+              <button type="button" class="text-link-btn" onclick="toggleAllAccordions(false)">Colapsar todo</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Menús Colapsables -->
+        <section class="accordions-list" id="previewAccordionsList" aria-label="Secciones del proceso">
+          <!-- Renderizado dinámico de acordeones -->
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Notificación flotante -->
+  <div class="toast-notification" id="toastNotification" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       ESTADO INICIAL Y CONFIGURACIÓN POR DEFECTO
+       ========================================================================== */
+    const STORAGE_KEY = "web_constructora_procesos_v1";
+
+    const DEFAULT_SVG_LOGO = `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="80" height="80" rx="18" fill="#2563EB"/>
+      <path d="M24 28C24 25.7909 25.7909 24 28 24H42C44.2091 24 46 25.7909 46 28V36C46 38.2091 44.2091 40 42 40H28C25.7909 40 24 38.2091 24 36V28Z" fill="white"/>
+      <path d="M34 44C34 41.7909 35.7909 40 38 40H52C54.2091 40 56 41.7909 56 44V52C56 54.2091 54.2091 56 52 56H38C35.7909 56 34 54.2091 34 52V44Z" fill="#93C5FD"/>
+      <circle cx="52" cy="28" r="5" fill="#FDE047"/>
+    </svg>`;
+
+    const DEFAULT_COLORS = {
+      pageBg: "#f1f5f9",
+      cardBg: "#ffffff",
+      titleColor: "#0f172a",
+      subtitleColor: "#475569",
+      disclaimerBg: "#eff6ff",
+      disclaimerBorder: "#bfdbfe",
+      disclaimerText: "#1e3a8a",
+      searchBg: "#ffffff",
+      searchBorder: "#cbd5e1",
+      searchText: "#0f172a",
+      accordionHeaderBg: "#f8fafc",
+      accordionHeaderHover: "#f1f5f9",
+      accordionTitle: "#0f172a",
+      accordionBodyBg: "#ffffff",
+      accordionBodyText: "#334155",
+      accordionBorder: "#e2e8f0",
+      accentColor: "#2563eb",
+      highlightBg: "#fef08a",
+      highlightText: "#854d0e"
+    };
+
+    const COLOR_SCHEMA = [
+      { group: "General y Tipografía Superior", items: [
+        { key: "pageBg", label: "Fondo general de la página", cssVar: "--color-page-bg" },
+        { key: "titleColor", label: "Color del título principal", cssVar: "--color-title" },
+        { key: "subtitleColor", label: "Color del subtítulo", cssVar: "--color-subtitle" },
+        { key: "accentColor", label: "Color de acento e indicadores", cssVar: "--color-accent" }
+      ]},
+      { group: "Bloque de Logo y Disclaimer", items: [
+        { key: "disclaimerBg", label: "Fondo del cuadro disclaimer", cssVar: "--color-disclaimer-bg" },
+        { key: "disclaimerBorder", label: "Borde del cuadro disclaimer", cssVar: "--color-disclaimer-border" },
+        { key: "disclaimerText", label: "Texto del disclaimer", cssVar: "--color-disclaimer-text" }
+      ]},
+      { group: "Barra de Búsqueda y Resaltado", items: [
+        { key: "searchBg", label: "Fondo de barra de búsqueda", cssVar: "--color-search-bg" },
+        { key: "searchBorder", label: "Borde de barra de búsqueda", cssVar: "--color-search-border" },
+        { key: "searchText", label: "Texto escrito en búsqueda", cssVar: "--color-search-text" },
+        { key: "highlightBg", label: "Fondo de coincidencia buscada", cssVar: "--color-highlight-bg" },
+        { key: "highlightText", label: "Texto de coincidencia buscada", cssVar: "--color-highlight-text" }
+      ]},
+      { group: "Menús Colapsables (Acordeones)", items: [
+        { key: "accordionHeaderBg", label: "Fondo de cabecera colapsable", cssVar: "--color-accordion-header-bg" },
+        { key: "accordionHeaderHover", label: "Fondo cabecera al pasar mouse", cssVar: "--color-accordion-header-hover" },
+        { key: "accordionTitle", label: "Color de título colapsable", cssVar: "--color-accordion-title" },
+        { key: "accordionBodyBg", label: "Fondo del contenido desplegado", cssVar: "--color-accordion-body-bg" },
+        { key: "accordionBodyText", label: "Color de texto del contenido", cssVar: "--color-accordion-body-text" },
+        { key: "accordionBorder", label: "Borde de las tarjetas colapsables", cssVar: "--color-accordion-border" }
+      ]}
+    ];
+
+    const DEFAULT_STATE = {
+      title: "Guía Estándar de Procesos Operativos",
+      subtitle: "Documentación interactiva de flujos de trabajo, políticas y pasos de ejecución",
+      logoType: "svg", // "svg" | "image" | "none"
+      logoData: DEFAULT_SVG_LOGO,
+      logoVisible: true,
+      logoSize: 72,
+      fontFamily: "CIBFont Sans",
+      sectionTypography: { fontFamily: "CIBFont Sans", titleSize: 17, contentSize: 15.5 },
+      headerTypography: {
+        title: { fontFamily: "CIBFont Sans", size: 40 },
+        subtitle: { fontFamily: "CIBFont Sans", size: 18 },
+        disclaimer: { fontFamily: "CIBFont Sans", size: 14.8 },
+        search: { fontFamily: "CIBFont Sans", size: 16 }
+      },
+      disclaimer: "Aviso importante (Disclaimer): Este documento constituye una referencia operativa oficial. Antes de ejecutar cualquier procedimiento crítico, verifique que cuenta con las autorizaciones vigentes de su área correspondiente.",
+      searchPlaceholder: "Buscar palabras clave en los títulos o pasos del proceso...",
+      colors: { ...DEFAULT_COLORS },
+      sections: [
+        {
+          id: "sec-1",
+          title: "1. Recepción y Validación de Solicitudes",
+          svgIcon: "",
+          content: "<p>Todo requerimiento ingresado debe pasar por una <b>revisión inicial de completitud</b> antes de ser asignado al equipo ejecutor:</p><ul><li>Verificar que el formulario cuente con los datos obligatorios del solicitante.</li><li>Confirmar la prioridad asignada (<i>Normal, Alta o Crítica</i>).</li><li>Registrar el número de ticket en el sistema central dentro de las primeras <b>2 horas hábiles</b>.</li></ul>",
+          isOpen: true
+        },
+        {
+          id: "sec-2",
+          title: "2. Ejecución, Control de Calidad y Escalamiento",
+          svgIcon: "",
+          content: "<p>Durante la fase de ejecución, el responsable deberá documentar cada hito alcanzado.</p><p>En caso de detectar bloqueos externos o desviaciones superiores al <b>15% del tiempo estimado</b>, se debe <u>escalar inmediatamente</u> al líder de área adjuntando la evidencia correspondiente.</p>",
+          isOpen: false
+        },
+        {
+          id: "sec-3",
+          title: "3. Cierre Formal y Encuesta de Conformidad",
+          svgIcon: "",
+          content: "<p>Una vez validado el entregable final:</p><ul><li>Notificar formalmente al usuario o área solicitante.</li><li>Adjuntar el acta o comprobante de entrega en el repositorio del proyecto.</li><li>Marcar el caso como <b>Cerrado / Resuelto</b>.</li></ul>",
+          isOpen: false
+        }
+      ]
+    };
+
+    let appState = loadInitialState();
+    let currentSearchQuery = "";
+
+    /* ==========================================================================
+       PERSISTENCIA EN LOCALSTORAGE
+       ========================================================================== */
+    function normalizeSectionTypography(section) {
+      return {
+        ...section,
+        titleFontFamily: section.titleFontFamily || "CIBFont Sans",
+        titleFontSize: Number(section.titleFontSize) || 17,
+        contentFontFamily: section.contentFontFamily || "CIBFont Sans",
+        contentFontSize: Number(section.contentFontSize) || 15.5
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          colors: { ...DEFAULT_COLORS, ...(parsed.colors || {}) },
+          logoVisible: parsed.logoVisible !== false,
+          fontFamily: parsed.fontFamily || "CIBFont Sans",
+          sectionTypography: { ...DEFAULT_STATE.sectionTypography, ...(parsed.sectionTypography || {}) },
+          headerTypography: {
+            ...DEFAULT_STATE.headerTypography,
+            ...(parsed.headerTypography || {}),
+            title: { ...DEFAULT_STATE.headerTypography.title, ...(parsed.headerTypography?.title || {}) },
+            subtitle: { ...DEFAULT_STATE.headerTypography.subtitle, ...(parsed.headerTypography?.subtitle || {}) },
+            disclaimer: { ...DEFAULT_STATE.headerTypography.disclaimer, ...(parsed.headerTypography?.disclaimer || {}) },
+            search: { ...DEFAULT_STATE.headerTypography.search, ...(parsed.headerTypography?.search || {}) }
+          },
+          sections: Array.isArray(parsed.sections) ? parsed.sections.map(normalizeSectionTypography) : JSON.parse(JSON.stringify(DEFAULT_STATE.sections))
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignorar errores de cuota si ocurre
+      }
+    }
+
+    /* ==========================================================================
+       INICIALIZACIÓN DE LA APLICACIÓN
+       ========================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      initTabs();
+      bindHeaderInputs();
+      bindTypographyControls();
+      renderSectionsEditor();
+      renderColorsControls();
+      applyAllColorsToCSS();
+      renderPreviewHeader();
+      renderPreviewAccordions();
+      bindSearchInput();
+      bindImportJSON();
+      handleResponsiveCloseButton();
+      window.addEventListener("resize", handleResponsiveCloseButton);
+    });
+
+    function handleResponsiveCloseButton() {
+      const btn = document.getElementById("closeSidebarMobileBtn");
+      if (!btn) return;
+      btn.style.display = window.innerWidth <= 900 ? "inline-flex" : "none";
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById("controlSidebar");
+      if (open) {
+        sidebar.classList.add("mobile-open");
+      } else {
+        sidebar.classList.remove("mobile-open");
+      }
+    }
+
+    /* ==========================================================================
+       NAVEGACIÓN DE PESTAÑAS DEL PANEL IZQUIERDO
+       ========================================================================== */
+    function initTabs() {
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-tab");
+          tabButtons.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          tabPanels.forEach((p) => p.classList.remove("active"));
+
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          document.getElementById(targetId).classList.add("active");
+        });
+      });
+    }
+
+    /* ==========================================================================
+       VINCULACIÓN DE CONTROLES DEL ENCABEZADO (TÍTULO, SUBTÍTULO, LOGO, DISCLAIMER)
+       ========================================================================== */
+const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
+
+    function bindTypographyControls() {
+      const headerKeys = ["title", "subtitle", "disclaimer", "search"];
+      headerKeys.forEach((key) => {
+        let font = document.getElementById(`${key}Font`);
+        let size = document.getElementById(`${key}Size`);
+        font.replaceWith(font.cloneNode(true)); size.replaceWith(size.cloneNode(true));
+        font = document.getElementById(`${key}Font`); size = document.getElementById(`${key}Size`);
+        const cfg = appState.headerTypography[key];
+        font.value = FONT_FAMILIES.includes(cfg.fontFamily) ? cfg.fontFamily : "CIBFont Sans";
+        size.value = cfg.size;
+        const update = () => {
+          cfg.fontFamily = font.value;
+          cfg.size = Math.max(8, Math.min(64, Number(size.value) || cfg.size));
+          renderPreviewHeader();
+          saveStateToStorage();
+        };
+        font.addEventListener("change", update);
+        size.addEventListener("input", update);
+      });
+
+      let sectionFont = document.getElementById("sectionsFontFamily");
+      let sectionTitleSize = document.getElementById("sectionsTitleSize");
+      let sectionContentSize = document.getElementById("sectionsContentSize");
+      [sectionFont, sectionTitleSize, sectionContentSize].forEach(el => el.replaceWith(el.cloneNode(true)));
+      sectionFont = document.getElementById("sectionsFontFamily");
+      sectionTitleSize = document.getElementById("sectionsTitleSize");
+      sectionContentSize = document.getElementById("sectionsContentSize");
+      sectionFont.value = appState.sectionTypography.fontFamily;
+      sectionTitleSize.value = appState.sectionTypography.titleSize;
+      sectionContentSize.value = appState.sectionTypography.contentSize;
+      const updateSections = () => {
+        appState.sectionTypography.fontFamily = sectionFont.value;
+        appState.sectionTypography.titleSize = Math.max(8, Math.min(48, Number(sectionTitleSize.value) || 17));
+        appState.sectionTypography.contentSize = Math.max(8, Math.min(48, Number(sectionContentSize.value) || 15.5));
+        renderPreviewAccordions();
+        saveStateToStorage();
+      };
+      sectionFont.addEventListener("change", updateSections);
+      sectionTitleSize.addEventListener("input", updateSections);
+      sectionContentSize.addEventListener("input", updateSections);
+    }
+
+        function bindHeaderInputs() {
+      const inputTitle = document.getElementById("inputPageTitle");
+      const inputSubtitle = document.getElementById("inputPageSubtitle");
+      const inputDisclaimer = document.getElementById("inputDisclaimer");
+      const inputLogoSvg = document.getElementById("inputLogoSvg");
+      const inputLogoUrl = document.getElementById("inputLogoUrl");
+      const inputLogoSize = document.getElementById("inputLogoSize");
+      const inputSearchPlaceholder = document.getElementById("inputSearchPlaceholder");
+
+      inputTitle.value = appState.title;
+      inputSubtitle.value = appState.subtitle;
+      inputDisclaimer.value = appState.disclaimer;
+      inputLogoSize.value = appState.logoSize || 72;
+      document.getElementById("logoSizeLabel").textContent = `${appState.logoSize || 72}px`;
+      inputSearchPlaceholder.value = appState.searchPlaceholder;
+      inputLogoSvg.value = appState.logoType === "svg" ? appState.logoData : "";
+      updateLogoVisibilityButtons();
+      if (appState.logoType === "image" && appState.logoData.startsWith("http")) {
+        inputLogoUrl.value = appState.logoData;
+      }
+
+      inputTitle.addEventListener("input", (e) => {
+        appState.title = e.target.value;
+        renderPreviewHeader();
+        saveStateToStorage();
+      });
+
+      inputSubtitle.addEventListener("input", (e) => {
+        appState.subtitle = e.target.value;
+        renderPreviewHeader();
+        saveStateToStorage();
+      });
+
+      inputDisclaimer.addEventListener("input", (e) => {
+        appState.disclaimer = e.target.value;
+        renderPreviewHeader();
+        saveStateToStorage();
+      });
+
+      inputSearchPlaceholder.addEventListener("input", (e) => {
+        appState.searchPlaceholder = e.target.value;
+        document.getElementById("previewSearchInput").placeholder = appState.searchPlaceholder || "Buscar...";
+        saveStateToStorage();
+      });
+
+      inputLogoSize.addEventListener("input", (e) => {
+        appState.logoSize = parseInt(e.target.value, 10) || 72;
+        document.getElementById("logoSizeLabel").textContent = `${appState.logoSize}px`;
+        renderPreviewHeader();
+        saveStateToStorage();
+      });
+
+      inputLogoSvg.addEventListener("input", (e) => {
+        const svgCode = e.target.value.trim();
+        if (svgCode) {
+          appState.logoType = "svg";
+          appState.logoData = svgCode;
+          inputLogoUrl.value = "";
+        } else {
+          appState.logoType = "none";
+          appState.logoData = "";
+        }
+        renderPreviewHeader();
+        saveStateToStorage();
+      });
+
+      inputLogoUrl.addEventListener("input", (e) => {
+        const url = e.target.value.trim();
+        if (url) {
+          appState.logoType = "image";
+          appState.logoData = url;
+          inputLogoSvg.value = "";
+          renderPreviewHeader();
+          saveStateToStorage();
+        }
+      });
+    }
+
+    function restoreDefaultLogo() {
+      appState.logoType = "svg";
+      appState.logoData = DEFAULT_SVG_LOGO;
+      appState.logoVisible = true;
+      updateLogoVisibilityButtons();
+      document.getElementById("inputLogoSvg").value = DEFAULT_SVG_LOGO;
+      document.getElementById("inputLogoUrl").value = "";
+      renderPreviewHeader();
+      saveStateToStorage();
+      showToast("Logo vectorial por defecto restaurado");
+    }
+
+    function updateLogoVisibilityButtons() {
+      const hidden = appState.logoVisible === false;
+      const hideBtn = document.getElementById("hideLogoBtn");
+      const showBtn = document.getElementById("showLogoBtn");
+      if (hideBtn) hideBtn.style.display = hidden ? "none" : "inline-flex";
+      if (showBtn) showBtn.style.display = hidden ? "inline-flex" : "none";
+    }
+
+    function removeLogo() {
+      // Ocultar no elimina el SVG ni la URL: solo cambia su visibilidad.
+      appState.logoVisible = false;
+      updateLogoVisibilityButtons();
+      renderPreviewHeader();
+      saveStateToStorage();
+      showToast("Logo ocultado");
+    }
+
+    function showLogo() {
+      appState.logoVisible = true;
+      updateLogoVisibilityButtons();
+      renderPreviewHeader();
+      saveStateToStorage();
+      showToast("Logo visible");
+    }
+
+    /* ==========================================================================
+       EDITOR DE SECCIONES COLAPSABLES (AGREGAR, ELIMINAR, SUBIR, BAJAR, FORMATO)
+       ========================================================================== */
+    function renderSectionsEditor() {
+      const list = document.getElementById("sectionsEditorList");
+      list.innerHTML = "";
+
+      appState.sections = appState.sections.map(normalizeSectionTypography);
+      appState.sections.forEach((sec, index) => {
+        const card = document.createElement("div");
+        card.className = "section-editor-card";
+        card.dataset.id = sec.id;
+
+        // Cabecera de la tarjeta en el panel (Etiqueta + Subir + Bajar + Eliminar)
+        const header = document.createElement("div");
+        header.className = "section-card-header";
+
+        const badge = document.createElement("span");
+        badge.className = "section-badge";
+        badge.textContent = `Sección #${index + 1}`;
+
+        const controls = document.createElement("div");
+        controls.className = "section-controls";
+
+        // Botón Subir posición
+        const btnUp = document.createElement("button");
+        btnUp.type = "button";
+        btnUp.className = "icon-action-btn";
+        btnUp.title = "Subir posición";
+        btnUp.disabled = index === 0;
+        btnUp.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+        btnUp.onclick = () => moveSection(index, -1);
+
+        // Botón Bajar posición
+        const btnDown = document.createElement("button");
+        btnDown.type = "button";
+        btnDown.className = "icon-action-btn";
+        btnDown.title = "Bajar posición";
+        btnDown.disabled = index === appState.sections.length - 1;
+        btnDown.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+        btnDown.onclick = () => moveSection(index, 1);
+
+        // Botón Eliminar sección
+        const btnDelete = document.createElement("button");
+        btnDelete.type = "button";
+        btnDelete.className = "icon-action-btn delete";
+        btnDelete.title = "Eliminar sección";
+        btnDelete.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>`;
+        btnDelete.onclick = () => deleteSection(index);
+
+        controls.appendChild(btnUp);
+        controls.appendChild(btnDown);
+        controls.appendChild(btnDelete);
+
+        header.appendChild(badge);
+        header.appendChild(controls);
+
+        // Input Título del menú colapsable
+        const titleGroup = document.createElement("div");
+        titleGroup.className = "form-group";
+        const titleLabel = document.createElement("label");
+        titleLabel.className = "form-label";
+        titleLabel.textContent = "Título del menú colapsable";
+
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.className = "editor-input";
+        titleInput.value = sec.title;
+        titleInput.placeholder = "Título de la sección...";
+        titleInput.addEventListener("input", (e) => {
+          appState.sections[index].title = e.target.value;
+          renderPreviewAccordions();
+          saveStateToStorage();
+        });
+
+        titleGroup.appendChild(titleLabel);
+        titleGroup.appendChild(titleInput);
+
+        // Input SVG opcional al lado del título
+        const svgGroup = document.createElement("div");
+        svgGroup.className = "form-group";
+        const svgLabel = document.createElement("label");
+        svgLabel.className = "form-label";
+        svgLabel.textContent = "Código SVG junto al título (opcional)";
+
+        const svgInput = document.createElement("textarea");
+        svgInput.className = "editor-textarea";
+        svgInput.rows = 2;
+        svgInput.style.minHeight = "52px";
+        svgInput.style.fontFamily = "monospace";
+        svgInput.style.fontSize = "12px";
+        svgInput.value = sec.svgIcon || "";
+        svgInput.placeholder = '<svg viewBox="0 0 24 24">...</svg>';
+        svgInput.addEventListener("input", (e) => {
+          appState.sections[index].svgIcon = e.target.value.trim();
+          renderPreviewAccordions();
+          saveStateToStorage();
+        });
+
+        svgGroup.appendChild(svgLabel);
+        svgGroup.appendChild(svgInput);
+
+        // Editor de Texto Enriquecido (Negrita, Cursiva, Subrayado, Lista)
+        const contentGroup = document.createElement("div");
+        contentGroup.className = "form-group";
+        const contentLabel = document.createElement("label");
+        contentLabel.className = "form-label";
+        contentLabel.textContent = "Contenido desplegable";
+
+        const richWrapper = document.createElement("div");
+        richWrapper.className = "rich-editor-wrapper";
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "rich-toolbar";
+
+        const editable = document.createElement("div");
+        editable.className = "rich-editable-area";
+        editable.contentEditable = "true";
+        editable.setAttribute("data-placeholder", "Escribe aquí el contenido de esta sección...");
+        editable.innerHTML = sec.content;
+
+        const formatButtons = [
+          { cmd: "bold", label: "N", title: "Negrita (Ctrl+B)", style: "font-weight:800;" },
+          { cmd: "italic", label: "K", title: "Cursiva (Ctrl+I)", style: "font-style:italic; font-family: Georgia, serif;" },
+          { cmd: "underline", label: "S", title: "Subrayado (Ctrl+U)", style: "text-decoration:underline;" }
+        ];
+
+        formatButtons.forEach((fb) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "format-btn";
+          b.title = fb.title;
+          b.innerHTML = `<span style="${fb.style}">${fb.label}</span>`;
+          b.addEventListener("mousedown", (e) => {
+            e.preventDefault(); // Evita perder la selección de texto
+            editable.focus();
+            document.execCommand(fb.cmd, false, null);
+            syncEditableContent();
+            updateToolbarActiveStates();
+          });
+          toolbar.appendChild(b);
+        });
+
+        const divider = document.createElement("span");
+        divider.className = "toolbar-divider";
+        toolbar.appendChild(divider);
+
+        // Botón lista con viñetas
+        const btnList = document.createElement("button");
+        btnList.type = "button";
+        btnList.className = "format-btn";
+        btnList.title = "Lista con viñetas";
+        btnList.textContent = "• Lista";
+        btnList.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          editable.focus();
+          document.execCommand("insertUnorderedList", false, null);
+          syncEditableContent();
+        });
+        toolbar.appendChild(btnList);
+
+        // Botón lista numerada
+        const btnOrderedList = document.createElement("button");
+        btnOrderedList.type = "button";
+        btnOrderedList.className = "format-btn";
+        btnOrderedList.title = "Lista numerada";
+        btnOrderedList.textContent = "1. Lista";
+        btnOrderedList.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          editable.focus();
+          document.execCommand("insertOrderedList", false, null);
+          syncEditableContent();
+        });
+        toolbar.appendChild(btnOrderedList);
+
+        // Botón limpiar formato
+        const btnClearFmt = document.createElement("button");
+        btnClearFmt.type = "button";
+        btnClearFmt.className = "format-btn";
+        btnClearFmt.title = "Limpiar formato";
+        btnClearFmt.textContent = "Tx";
+        btnClearFmt.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          editable.focus();
+          document.execCommand("removeFormat", false, null);
+          syncEditableContent();
+        });
+        toolbar.appendChild(btnClearFmt);
+
+        function syncEditableContent() {
+          appState.sections[index].content = editable.innerHTML;
+          renderPreviewAccordions();
+          saveStateToStorage();
+        }
+
+        function updateToolbarActiveStates() {
+          const btns = toolbar.querySelectorAll(".format-btn");
+          if (btns[0]) btns[0].classList.toggle("active", document.queryCommandState("bold"));
+          if (btns[1]) btns[1].classList.toggle("active", document.queryCommandState("italic"));
+          if (btns[2]) btns[2].classList.toggle("active", document.queryCommandState("underline"));
+        }
+
+        editable.addEventListener("input", syncEditableContent);
+        editable.addEventListener("keyup", updateToolbarActiveStates);
+        editable.addEventListener("mouseup", updateToolbarActiveStates);
+
+        // Pegar como texto plano limpio para no romper estilos
+        editable.addEventListener("paste", (e) => {
+          e.preventDefault();
+          const text = (e.clipboardData || window.clipboardData).getData("text/plain");
+          document.execCommand("insertText", false, text);
+          syncEditableContent();
+        });
+
+        richWrapper.appendChild(toolbar);
+        richWrapper.appendChild(editable);
+
+        contentGroup.appendChild(contentLabel);
+        contentGroup.appendChild(richWrapper);
+
+        card.appendChild(header);
+        card.appendChild(titleGroup);
+        card.appendChild(svgGroup);
+        card.appendChild(contentGroup);
+        list.appendChild(card);
+      });
+
+      updateSectionCounter();
+    }
+
+    function addNewSection() {
+      const nextNum = appState.sections.length + 1;
+      appState.sections.push({
+        id: "sec-" + Date.now(),
+        title: `${nextNum}. Nueva Sección de Proceso`,
+        svgIcon: "",
+        content: "<p>Describe aquí los pasos clave, responsables o criterios de esta sección. Usa los botones <b>Negrita</b> o <i>Cursiva</i> arriba para resaltar puntos importantes.</p>",
+        isOpen: true
+      });
+      renderSectionsEditor();
+      renderPreviewAccordions();
+      saveStateToStorage();
+      showToast("Sección agregada");
+
+      // Hacer scroll al final del panel lateral para ver la nueva tarjeta
+      const sidebarBody = document.querySelector(".sidebar-body");
+      sidebarBody.scrollTop = sidebarBody.scrollHeight;
+    }
+
+    function deleteSection(index) {
+      appState.sections.splice(index, 1);
+      renderSectionsEditor();
+      renderPreviewAccordions();
+      saveStateToStorage();
+      showToast("Sección eliminada");
+    }
+
+    function moveSection(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= appState.sections.length) return;
+      const temp = appState.sections[index];
+      appState.sections[index] = appState.sections[newIndex];
+      appState.sections[newIndex] = temp;
+
+      renderSectionsEditor();
+      renderPreviewAccordions();
+      saveStateToStorage();
+    }
+
+    function updateSectionCounter() {
+      document.getElementById("sectionCountBadge").textContent = appState.sections.length;
+    }
+
+    /* ==========================================================================
+       CONTROL DE COLORES HEX DE TODA LA PÁGINA
+       ========================================================================== */
+    function renderColorsControls() {
+      const container = document.getElementById("colorsControlContainer");
+      container.innerHTML = "";
+
+      COLOR_SCHEMA.forEach((groupObj) => {
+        const groupHeader = document.createElement("div");
+        groupHeader.className = "color-group-title";
+        groupHeader.textContent = groupObj.group;
+        container.appendChild(groupHeader);
+
+        groupObj.items.forEach((item) => {
+          const currentHex = appState.colors[item.key] || DEFAULT_COLORS[item.key];
+
+          const row = document.createElement("div");
+          row.className = "color-row";
+
+          const label = document.createElement("span");
+          label.className = "color-row-label";
+          label.textContent = item.label;
+
+          const inputsWrap = document.createElement("div");
+          inputsWrap.className = "color-inputs-wrap";
+
+          const colorInput = document.createElement("input");
+          colorInput.type = "color";
+          colorInput.className = "color-picker-native";
+          colorInput.value = normalizeHex(currentHex);
+
+          const hexInput = document.createElement("input");
+          hexInput.type = "text";
+          hexInput.className = "hex-text-input";
+          hexInput.maxLength = 7;
+          hexInput.value = normalizeHex(currentHex);
+
+          colorInput.addEventListener("input", (e) => {
+            const val = e.target.value.toUpperCase();
+            hexInput.value = val;
+            updateSingleColor(item.key, item.cssVar, val);
+          });
+
+          hexInput.addEventListener("input", (e) => {
+            let val = e.target.value.trim();
+            if (!val.startsWith("#")) val = "#" + val;
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+              const upper = val.toUpperCase();
+              colorInput.value = upper;
+              updateSingleColor(item.key, item.cssVar, upper);
+            }
+          });
+
+          hexInput.addEventListener("blur", () => {
+            hexInput.value = normalizeHex(appState.colors[item.key]);
+          });
+
+          inputsWrap.appendChild(colorInput);
+          inputsWrap.appendChild(hexInput);
+
+          row.appendChild(label);
+          row.appendChild(inputsWrap);
+          container.appendChild(row);
+        });
+      });
+    }
+
+    function updateSingleColor(key, cssVar, hexValue) {
+      appState.colors[key] = hexValue;
+      document.documentElement.style.setProperty(cssVar, hexValue);
+      saveStateToStorage();
+    }
+
+    function applyAllColorsToCSS() {
+      COLOR_SCHEMA.forEach((groupObj) => {
+        groupObj.items.forEach((item) => {
+          const val = appState.colors[item.key] || DEFAULT_COLORS[item.key];
+          document.documentElement.style.setProperty(item.cssVar, val);
+        });
+      });
+    }
+
+    function resetDefaultColors() {
+      appState.colors = { ...DEFAULT_COLORS };
+      applyAllColorsToCSS();
+      renderColorsControls();
+      saveStateToStorage();
+      showToast("Paleta de colores HEX restaurada");
+    }
+
+    function normalizeHex(hex) {
+      if (!hex || typeof hex !== "string") return "#000000";
+      let clean = hex.trim();
+      if (!clean.startsWith("#")) clean = "#" + clean;
+      if (/^#[0-9A-Fa-f]{3}$/.test(clean)) {
+        clean = "#" + clean[1] + clean[1] + clean[2] + clean[2] + clean[3] + clean[3];
+      }
+      return /^#[0-9A-Fa-f]{6}$/.test(clean) ? clean.toUpperCase() : "#000000";
+    }
+
+    /* ==========================================================================
+       RENDERIZADO DE LA VISTA PREVIA DERECHA
+       ========================================================================== */
+    function renderPreviewHeader() {
+      const titleEl = document.getElementById("previewTitle");
+      const subtitleEl = document.getElementById("previewSubtitle");
+      const disclaimerCard = document.getElementById("previewDisclaimerCard");
+      const logoContainer = document.getElementById("previewLogoContainer");
+      const disclaimerEl = document.getElementById("previewDisclaimer");
+      const searchInput = document.getElementById("previewSearchInput");
+
+      titleEl.textContent = appState.title || "Título de la Página";
+      const ht = appState.headerTypography || DEFAULT_STATE.headerTypography;
+      titleEl.style.fontFamily = `"${ht.title.fontFamily}", sans-serif`;
+      titleEl.style.fontSize = `${ht.title.size}px`;
+      subtitleEl.textContent = appState.subtitle || "";
+      subtitleEl.style.fontFamily = `"${ht.subtitle.fontFamily}", sans-serif`;
+      subtitleEl.style.fontSize = `${ht.subtitle.size}px`;
+      subtitleEl.style.display = appState.subtitle ? "block" : "none";
+
+      searchInput.placeholder = appState.searchPlaceholder || "Buscar en títulos y contenido...";
+      searchInput.style.fontFamily = `"${ht.search.fontFamily}", sans-serif`;
+      searchInput.style.fontSize = `${ht.search.size}px`;
+
+      const hasLogo = appState.logoType !== "none" && Boolean(appState.logoData);
+      const showLogoGraphic = hasLogo && appState.logoVisible !== false;
+      const hasDisclaimer = Boolean(appState.disclaimer && appState.disclaimer.trim());
+
+      if (!showLogoGraphic && !hasDisclaimer) {
+        disclaimerCard.style.display = "none";
+        return;
+      }
+
+      disclaimerCard.style.display = "flex";
+      disclaimerEl.textContent = appState.disclaimer || "";
+      disclaimerEl.style.fontFamily = `"${ht.disclaimer.fontFamily}", sans-serif`;
+      disclaimerEl.style.fontSize = `${ht.disclaimer.size}px`;
+      disclaimerEl.style.display = hasDisclaimer ? "block" : "none";
+
+      logoContainer.innerHTML = "";
+      if (showLogoGraphic) {
+        logoContainer.style.display = "flex";
+        const widthPx = `${appState.logoSize || 72}px`;
+
+        if (appState.logoType === "svg") {
+          logoContainer.innerHTML = appState.logoData;
+          const svgEl = logoContainer.querySelector("svg");
+          if (svgEl) {
+            svgEl.style.width = widthPx;
+            svgEl.style.height = "auto";
+          }
+        } else {
+          const img = document.createElement("img");
+          img.src = appState.logoData;
+          img.alt = "Logo";
+          img.style.width = widthPx;
+          img.onerror = () => {
+            logoContainer.style.display = "none";
+          };
+          logoContainer.appendChild(img);
+        }
+      } else {
+        logoContainer.style.display = "none";
+      }
+    }
+
+    async function copySectionHtml(html, button) {
+      const originalTitle = button.title;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(html);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = html;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          textarea.remove();
+          if (!copied) throw new Error("No se pudo copiar el contenido");
+        }
+        button.title = "Contenido HTML copiado";
+        button.setAttribute("aria-label", "Contenido HTML copiado");
+        showToast("Contenido HTML copiado");
+        setTimeout(() => {
+          button.title = originalTitle;
+          button.setAttribute("aria-label", "Copiar contenido HTML de esta sección");
+        }, 1600);
+      } catch (error) {
+        showToast("No se pudo copiar. Intenta nuevamente.");
+      }
+    }
+
+    function htmlToPlainText(html) {
+      const root = document.createElement("div");
+      root.innerHTML = html || "";
+      const blockTags = new Set(["ADDRESS", "ARTICLE", "BLOCKQUOTE", "DIV", "DL", "DT", "DD", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "OL", "P", "PRE", "SECTION", "TABLE", "TR"]);
+      function walk(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || "";
+        if (node.nodeType !== Node.ELEMENT_NODE) return "";
+        if (node.tagName === "BR") return "\n";
+        let text = "";
+        node.childNodes.forEach(child => { text += walk(child); });
+        if (blockTags.has(node.tagName)) text += "\n";
+        return text;
+      }
+      return walk(root).replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+    }
+
+    async function copySectionPlainText(html, button) {
+      const originalTitle = button.title;
+      const plainText = htmlToPlainText(html);
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(plainText);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = plainText;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          textarea.remove();
+          if (!copied) throw new Error("No se pudo copiar el texto");
+        }
+        button.title = "Texto copiado";
+        button.setAttribute("aria-label", "Texto copiado");
+        showToast("Texto sin formato copiado");
+        setTimeout(() => {
+          button.title = originalTitle;
+          button.setAttribute("aria-label", "Copiar texto sin formato de esta sección");
+        }, 1600);
+      } catch (error) {
+        showToast("No se pudo copiar. Intenta nuevamente.");
+      }
+    }
+
+    function renderPreviewAccordions() {
+      const container = document.getElementById("previewAccordionsList");
+      const statusText = document.getElementById("searchStatusText");
+      container.innerHTML = "";
+
+      const query = currentSearchQuery.trim().toLowerCase();
+      let visibleCount = 0;
+
+      appState.sections.forEach((sec, idx) => {
+        const plainTitle = (sec.title || "").toLowerCase();
+        const plainBody = stripHtml(sec.content || "").toLowerCase();
+
+        const matches = !query || plainTitle.includes(query) || plainBody.includes(query);
+        if (!matches) return;
+
+        visibleCount++;
+
+        const item = document.createElement("article");
+        const shouldOpen = query ? true : Boolean(sec.isOpen);
+        item.className = "accordion-item" + (shouldOpen ? " open" : "");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "accordion-trigger";
+        const sectionTypography = appState.sectionTypography || DEFAULT_STATE.sectionTypography;
+        btn.style.fontFamily = `"${String(sectionTypography.fontFamily || "CIBFont Sans").replace(/"/g, "")}", sans-serif`;
+        btn.style.fontSize = `${Number(sectionTypography.titleSize) || 17}px`;
+        btn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+
+        const titleHtml = query
+          ? highlightPlainText(sec.title || "Sección sin título", currentSearchQuery.trim())
+          : escapeHTML(sec.title || "Sección sin título");
+
+        const iconLeadHtml = (sec.svgIcon && sec.svgIcon.trim())
+          ? `<span class="accordion-custom-svg" aria-hidden="true">${sec.svgIcon.trim()}</span>`
+          : `<span class="accordion-step-dot"></span>`;
+
+        btn.innerHTML = `
+          <span class="accordion-title-wrap">
+            ${iconLeadHtml}
+            <span>${titleHtml}</span>
+          </span>
+          <span class="accordion-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        `;
+
+        btn.addEventListener("click", () => {
+          const isCurrentlyOpen = item.classList.contains("open");
+          item.classList.toggle("open", !isCurrentlyOpen);
+          btn.setAttribute("aria-expanded", !isCurrentlyOpen ? "true" : "false");
+          appState.sections[idx].isOpen = !isCurrentlyOpen;
+          saveStateToStorage();
+        });
+
+        const panel = document.createElement("div");
+        panel.className = "accordion-panel";
+        panel.style.fontFamily = `"${String(sectionTypography.fontFamily || "CIBFont Sans").replace(/"/g, "")}", sans-serif`;
+        panel.style.fontSize = `${Number(sectionTypography.contentSize) || 15.5}px`;
+        panel.innerHTML = query
+          ? highlightHtmlContent(sec.content || "", currentSearchQuery.trim())
+          : (sec.content || "<p><em>Sin contenido aún.</em></p>");
+
+        const headerRow = document.createElement("div");
+        headerRow.className = "accordion-header-row";
+        headerRow.appendChild(btn);
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "accordion-copy-btn";
+        copyBtn.title = "Copiar contenido HTML";
+        copyBtn.setAttribute("aria-label", "Copiar contenido HTML de esta sección");
+        copyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>';
+        copyBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          copySectionHtml(`<h2>${escapeHTML(sec.title || "Sección sin título")}</h2>\n${sec.content || ""}`, copyBtn);
+        });
+        headerRow.appendChild(copyBtn);
+
+        const plainCopyBtn = document.createElement("button");
+        plainCopyBtn.type = "button";
+        plainCopyBtn.className = "accordion-copy-btn accordion-copy-plain-btn";
+        plainCopyBtn.title = "Copiar texto sin formato";
+        plainCopyBtn.setAttribute("aria-label", "Copiar texto sin formato de esta sección");
+        plainCopyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy preview-icon" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+        plainCopyBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          copySectionPlainText(`<h2>${escapeHTML(sec.title || "Sección sin título")}</h2>\n${sec.content || ""}`, plainCopyBtn);
+        });
+        headerRow.appendChild(plainCopyBtn);
+
+        item.appendChild(headerRow);
+        item.appendChild(panel);
+        container.appendChild(item);
+      });
+
+      if (visibleCount === 0) {
+        container.innerHTML = `
+          <div class="empty-search-state">
+            <p style="font-weight: 700; font-size: 1rem; margin-bottom: 6px;">No se encontraron resultados</p>
+            <p style="font-size: 0.9rem;">No hay secciones que coincidan con "<strong>${escapeHTML(currentSearchQuery)}</strong>".</p>
+          </div>
+        `;
+      }
+
+      if (query) {
+        statusText.textContent = `Se encontraron ${visibleCount} de ${appState.sections.length} secciones`;
+      } else {
+        statusText.textContent = `Mostrando ${appState.sections.length} ${appState.sections.length === 1 ? "sección" : "secciones"}`;
+      }
+    }
+
+    /* ==========================================================================
+       BUSCADOR Y RESALTADO DE TEXTO
+       ========================================================================== */
+    function bindSearchInput() {
+      const searchInput = document.getElementById("previewSearchInput");
+      const clearBtn = document.getElementById("searchClearBtn");
+
+      searchInput.addEventListener("input", (e) => {
+        currentSearchQuery = e.target.value;
+        clearBtn.classList.toggle("visible", currentSearchQuery.length > 0);
+        renderPreviewAccordions();
+      });
+    }
+
+    function clearSearch() {
+      const searchInput = document.getElementById("previewSearchInput");
+      searchInput.value = "";
+      currentSearchQuery = "";
+      document.getElementById("searchClearBtn").classList.remove("visible");
+      renderPreviewAccordions();
+      searchInput.focus();
+    }
+
+    function toggleAllAccordions(expand) {
+      appState.sections.forEach((s) => {
+        s.isOpen = expand;
+      });
+      renderPreviewAccordions();
+      saveStateToStorage();
+    }
+
+    function stripHtml(html) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      return tmp.textContent || tmp.innerText || "";
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightPlainText(text, query) {
+      if (!query) return escapeHTML(text);
+      const regex = new RegExp(`(${escapeRegExp(query)})`, "gi");
+      return escapeHTML(text).replace(regex, '<mark class="search-highlight">$1</mark>');
+    }
+
+    function highlightHtmlContent(html, query) {
+      if (!query) return html;
+      const container = document.createElement("div");
+      container.innerHTML = html;
+      const regex = new RegExp(`(${escapeRegExp(query)})`, "gi");
+
+      function walkTextNodes(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (regex.test(node.nodeValue)) {
+            const span = document.createElement("span");
+            span.innerHTML = escapeHTML(node.nodeValue).replace(regex, '<mark class="search-highlight">$1</mark>');
+            node.parentNode.replaceChild(span, node);
+          }
+        } else if (node.nodeType === Node.ELEMENT_NODE && node.nodeName !== "MARK") {
+          Array.from(node.childNodes).forEach(walkTextNodes);
+        }
+      }
+
+      walkTextNodes(container);
+      return container.innerHTML;
+    }
+
+    /* ==========================================================================
+       EXPORTACIÓN DE ARCHIVO HTML FINAL (AUTOCONTENIDO, SIN PANEL DE CONTROL)
+       ========================================================================== */
+    function exportFinalHTML() {
+      const c = appState.colors;
+      const hasLogo = appState.logoType !== "none" && Boolean(appState.logoData);
+      const showLogoGraphic = hasLogo && appState.logoVisible !== false;
+      const hasDisclaimer = Boolean(appState.disclaimer && appState.disclaimer.trim());
+
+      let logoMarkup = "";
+      if (showLogoGraphic) {
+        if (appState.logoType === "svg") {
+          logoMarkup = `<div class="doc-logo-wrapper" style="width:${appState.logoSize || 72}px">${appState.logoData}</div>`;
+        } else {
+          logoMarkup = `<div class="doc-logo-wrapper"><img src="${escapeHTML(appState.logoData)}" alt="Logo" style="width:${appState.logoSize || 72}px" /></div>`;
+        }
+      }
+
+      const disclaimerBlockMarkup = (showLogoGraphic || hasDisclaimer)
+        ? `<section class="logo-disclaimer-card">
+            ${logoMarkup}
+            ${hasDisclaimer ? `<div class="doc-disclaimer-text" style="font-family:${escapeHTML(appState.headerTypography.disclaimer.fontFamily)};font-size:${Number(appState.headerTypography.disclaimer.size)}px">${escapeHTML(appState.disclaimer)}</div>` : ""}
+          </section>`
+        : "";
+
+      const sectionsDataJson = JSON.stringify(
+        appState.sections.map(s => ({
+          title: s.title,
+          svgIcon: s.svgIcon || "",
+          content: s.content,
+          isOpen: Boolean(s.isOpen)
+        }))
+      ).replace(/<\/script>/gi, "<\\/script>");
+
+      const standaloneHTML = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHTML(appState.title || "Procesos")}</title>
+  <style>
+    :root {
+      --color-page-bg: ${c.pageBg};
+      --color-card-bg: ${c.cardBg};
+      --color-title: ${c.titleColor};
+      --color-subtitle: ${c.subtitleColor};
+      --color-disclaimer-bg: ${c.disclaimerBg};
+      --color-disclaimer-border: ${c.disclaimerBorder};
+      --color-disclaimer-text: ${c.disclaimerText};
+      --color-search-bg: ${c.searchBg};
+      --color-search-border: ${c.searchBorder};
+      --color-search-text: ${c.searchText};
+      --color-accordion-header-bg: ${c.accordionHeaderBg};
+      --color-accordion-header-hover: ${c.accordionHeaderHover};
+      --color-accordion-title: ${c.accordionTitle};
+      --color-accordion-body-bg: ${c.accordionBodyBg};
+      --color-accordion-body-text: ${c.accordionBodyText};
+      --color-accordion-border: ${c.accordionBorder};
+      --color-accent: ${c.accentColor};
+      --color-highlight-bg: ${c.highlightBg};
+      --color-highlight-text: ${c.highlightText};
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "${appState.fontFamily || "CIBFont Sans"}", Arial, sans-serif;
+      background-color: var(--color-page-bg);
+      color: var(--color-title);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 44px 20px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .doc-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .doc-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--color-title);
+    }
+    .doc-subtitle {
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      color: var(--color-subtitle);
+      max-width: 720px;
+    }
+    .logo-disclaimer-card {
+      background-color: var(--color-disclaimer-bg);
+      border: 1px solid var(--color-disclaimer-border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .doc-logo-wrapper { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .doc-logo-wrapper img, .doc-logo-wrapper svg { width: 100%; height: auto; border-radius: 8px; display: block; }
+    .doc-disclaimer-text { font-size: 0.925rem; line-height: 1.55; color: var(--color-disclaimer-text); white-space: pre-wrap; }
+    .search-section { display: flex; flex-direction: column; gap: 10px; }
+    .search-bar-wrapper { position: relative; display: flex; align-items: center; }
+    .search-icon { position: absolute; left: 16px; color: var(--color-subtitle); pointer-events: none; display: flex; }
+    .search-input {
+      width: 100%;
+      padding: 14px 42px 14px 46px;
+      font-size: 1rem;
+      font-family: inherit;
+      background-color: var(--color-search-bg);
+      color: var(--color-search-text);
+      border: 2px solid var(--color-search-border);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+    .search-input:focus { outline: none; border-color: var(--color-accent); }
+    .search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+    .search-input { appearance: none; -webkit-appearance: none; }
+    .search-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--color-subtitle);
+      padding: 0 4px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--color-accent);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .accordions-list { display: flex; flex-direction: column; gap: 12px; }
+    .accordion-item {
+      border: 1px solid var(--color-accordion-border);
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: var(--color-card-bg);
+    }
+    .accordion-trigger {
+      width: 100%;
+      text-align: left;
+      background-color: var(--color-accordion-header-bg);
+      color: var(--color-accordion-title);
+      border: none;
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .accordion-trigger:hover { background-color: var(--color-accordion-header-hover); }
+
+    .accordion-header-row { position: relative; display: flex; align-items: stretch; background-color: var(--color-accordion-header-bg); }
+    .accordion-header-row .accordion-trigger { padding-right: 140px; }
+    .accordion-header-row .accordion-trigger { position: relative; }
+    .accordion-header-row .accordion-chevron { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+    .accordion-item.open .accordion-header-row .accordion-chevron { transform: translateY(-50%) rotate(180deg); }
+    .accordion-copy-btn {
+      position: absolute; z-index: 2; right: 60px; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--color-accordion-border); border-radius: 7px; background: rgba(0,0,0,0.04);
+      color: var(--color-accordion-title); cursor: pointer; padding: 0;
+    }
+    .accordion-copy-btn:hover { background: rgba(37,99,235,0.12); border-color: var(--color-accent); }
+    .accordion-copy-btn svg { width: 15px; height: 15px; display: block; }
+    .accordion-copy-plain-btn { right: 96px; }
+    .accordion-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .accordion-custom-svg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      color: var(--color-accent);
+    }
+    .accordion-custom-svg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .accordion-step-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--color-accent);
+      flex-shrink: 0;
+    }
+    .accordion-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
+    .accordion-panel {
+      display: none;
+      background-color: var(--color-accordion-body-bg);
+      color: var(--color-accordion-body-text);
+      padding: 18px 22px 20px;
+      border-top: 1px solid var(--color-accordion-border);
+      font-size: 0.97rem;
+      line-height: 1.65;
+    }
+    .accordion-item.open .accordion-panel { display: block; }
+    .accordion-panel p { margin-bottom: 10px; }
+    .accordion-panel p:last-child { margin-bottom: 0; }
+    .accordion-panel ul, .accordion-panel ol { padding-left: 22px; margin: 8px 0; }
+    mark.search-highlight {
+      background-color: var(--color-highlight-bg);
+      color: var(--color-highlight-text);
+      padding: 1px 3px;
+      border-radius: 4px;
+    }
+    @media print {
+      .accordion-copy-btn { display: none !important; }
+      .accordion-panel { display: block !important; }
+    }
+    @media (max-width: 640px) {
+      .logo-disclaimer-card { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="doc-header">
+      <h1 class="doc-title" style="font-family:${escapeHTML(appState.headerTypography.title.fontFamily)};font-size:${Number(appState.headerTypography.title.size)}px">${escapeHTML(appState.title)}</h1>
+      ${appState.subtitle ? `<p class="doc-subtitle" style="font-family:${escapeHTML(appState.headerTypography.subtitle.fontFamily)};font-size:${Number(appState.headerTypography.subtitle.size)}px">${escapeHTML(appState.subtitle)}</p>` : ""}
+    </header>
+    ${disclaimerBlockMarkup}
+    <section class="search-section">
+      <div class="search-bar-wrapper">
+        <span class="search-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+        <input type="search" id="searchInput" class="search-input" placeholder="${escapeHTML(appState.searchPlaceholder || "Buscar...")}" style="font-family:${escapeHTML(appState.headerTypography.search.fontFamily)};font-size:${Number(appState.headerTypography.search.size)}px" />
+      </div>
+      <div class="search-meta">
+        <span id="statusText"></span>
+        <div>
+          <button type="button" class="link-btn" onclick="setAll(true)">Expandir todo</button>
+          <span> · </span>
+          <button type="button" class="link-btn" onclick="setAll(false)">Colapsar todo</button>
+        </div>
+      </div>
+    </section>
+    <section class="accordions-list" id="accordionsList"></section>
+  </main>
+  <script>
+    const SECTIONS = ${sectionsDataJson};
+    let query = "";
+    function stripHtml(h) { const d = document.createElement("div"); d.innerHTML = h; return d.textContent || ""; }
+    function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function escRx(s) { return s.replace(/[.*+?^\${}()|[\\]\\\\]/g, "\\\\$&"); }
+    function highlightText(t, q) { return q ? esc(t).replace(new RegExp("(" + escRx(q) + ")", "gi"), '<mark class="search-highlight">$1</mark>') : esc(t); }
+    function highlightHtml(h, q) {
+      if (!q) return h;
+      const d = document.createElement("div"); d.innerHTML = h;
+      const rx = new RegExp("(" + escRx(q) + ")", "gi");
+      (function walk(n) {
+        if (n.nodeType === 3 && rx.test(n.nodeValue)) {
+          const s = document.createElement("span");
+          s.innerHTML = esc(n.nodeValue).replace(rx, '<mark class="search-highlight">$1</mark>');
+          n.parentNode.replaceChild(s, n);
+        } else if (n.nodeType === 1 && n.nodeName !== "MARK") {
+          Array.from(n.childNodes).forEach(walk);
+        }
+      })(d);
+      return d.innerHTML;
+    }
+    function render() {
+      const list = document.getElementById("accordionsList");
+      const status = document.getElementById("statusText");
+      list.innerHTML = "";
+      const q = query.trim().toLowerCase();
+      const rawQ = query.trim();
+      let count = 0;
+      SECTIONS.forEach((sec, idx) => {
+        const match = !q || (sec.title || "").toLowerCase().includes(q) || stripHtml(sec.content || "").toLowerCase().includes(q);
+        if (!match) return;
+        count++;
+        const open = q ? true : sec.isOpen;
+        const art = document.createElement("article");
+        art.className = "accordion-item" + (open ? " open" : "");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "accordion-trigger";
+        btn.style.fontFamily = "\"" + ${JSON.stringify(appState.sectionTypography.fontFamily)}.replace(/"/g, "") + "\", sans-serif";
+        btn.style.fontSize = ${Number(appState.sectionTypography.titleSize)} + "px";
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        const iconLead = (sec.svgIcon && sec.svgIcon.trim())
+          ? '<span class="accordion-custom-svg" aria-hidden="true">' + sec.svgIcon.trim() + '</span>'
+          : '<span class="accordion-step-dot"></span>';
+        btn.innerHTML = '<span class="accordion-title-wrap">' + iconLead + '<span>' + highlightText(sec.title || "", rawQ) + '</span></span><span class="accordion-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>';
+        btn.addEventListener("click", () => {
+          const next = !art.classList.contains("open");
+          art.classList.toggle("open", next);
+          btn.setAttribute("aria-expanded", next ? "true" : "false");
+          SECTIONS[idx].isOpen = next;
+        });
+        const panel = document.createElement("div");
+        panel.className = "accordion-panel";
+        panel.style.fontFamily = "\"" + ${JSON.stringify(appState.sectionTypography.fontFamily)}.replace(/"/g, "") + "\", sans-serif";
+        panel.style.fontSize = ${Number(appState.sectionTypography.contentSize)} + "px";
+        panel.innerHTML = highlightHtml(sec.content || "", rawQ);
+        const headerRow = document.createElement("div");
+        headerRow.className = "accordion-header-row";
+        headerRow.appendChild(btn);
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "accordion-copy-btn";
+        copyBtn.title = "Copiar contenido HTML";
+        copyBtn.setAttribute("aria-label", "Copiar contenido HTML de esta sección");
+        copyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>';
+        copyBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          copyHtmlToClipboard('<h2>' + esc(sec.title || "Sección sin título") + '</h2>\n' + (sec.content || ""), copyBtn);
+        });
+        headerRow.appendChild(copyBtn);
+        const plainCopyBtn = document.createElement("button");
+        plainCopyBtn.type = "button";
+        plainCopyBtn.className = "accordion-copy-btn accordion-copy-plain-btn";
+        plainCopyBtn.title = "Copiar texto sin formato";
+        plainCopyBtn.setAttribute("aria-label", "Copiar texto sin formato de esta sección");
+        plainCopyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy preview-icon" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+        plainCopyBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          copyPlainText((sec.title || "Sección sin título") + '\n\n' + stripHtml(sec.content || ""), plainCopyBtn);
+        });
+        headerRow.appendChild(plainCopyBtn);
+        art.appendChild(headerRow);
+        art.appendChild(panel);
+        list.appendChild(art);
+      });
+      status.textContent = q ? ("Mostrando " + count + " de " + SECTIONS.length + " secciones") : ("Total: " + SECTIONS.length + " secciones");
+    }
+    async function copyHtmlToClipboard(html, button) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(html);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = html;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          textarea.remove();
+          if (!copied) throw new Error("copy failed");
+        }
+        button.title = "Contenido HTML copiado";
+        button.setAttribute("aria-label", "Contenido HTML copiado");
+        setTimeout(() => {
+          button.title = "Copiar contenido HTML";
+          button.setAttribute("aria-label", "Copiar contenido HTML de esta sección");
+        }, 1600);
+      } catch (error) {
+        button.title = "No se pudo copiar";
+      }
+    }
+
+    function stripHtmlWithLineBreaks(html) {
+      const root = document.createElement("div"); root.innerHTML = html || "";
+      const blocks = new Set(["ADDRESS","ARTICLE","BLOCKQUOTE","DIV","DL","DT","DD","H1","H2","H3","H4","H5","H6","LI","OL","P","PRE","SECTION","TABLE","TR"]);
+      function walk(node) {
+        if (node.nodeType === 3) return node.nodeValue || "";
+        if (node.nodeType !== 1) return "";
+        if (node.tagName === "BR") return "\n";
+        let out = ""; node.childNodes.forEach(child => out += walk(child));
+        if (blocks.has(node.tagName)) out += "\n";
+        return out;
+      }
+      return walk(root).replace(/[ \t]+\n/g,"\n").replace(/\n[ \t]+/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    }
+    async function copyPlainText(text, button) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else {
+          const area = document.createElement("textarea"); area.value = text; area.setAttribute("readonly", "");
+          area.style.position = "fixed"; area.style.opacity = "0"; document.body.appendChild(area); area.select();
+          const ok = document.execCommand("copy"); area.remove(); if (!ok) throw new Error("copy failed");
+        }
+        button.title = "Texto copiado";
+        setTimeout(() => { button.title = "Copiar texto sin formato"; }, 1600);
+      } catch (error) { button.title = "No se pudo copiar"; }
+    }
+
+    function setAll(v) { SECTIONS.forEach(s => s.isOpen = v); render(); }
+    document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(); });
+    render();
+  <\/script>
+</body>
+</html>`;
+
+      downloadFile(standaloneHTML, "pagina-procesos.html", "text/html;charset=utf-8");
+      showToast("Archivo HTML final descargado");
+    }
+
+    function exportFinalPDF() {
+      const previousStates = appState.sections.map((s) => Boolean(s.isOpen));
+      appState.sections.forEach((s) => {
+        s.isOpen = true;
+      });
+      renderPreviewAccordions();
+      showToast("Preparando vista para guardar como PDF...");
+
+      const restoreAccordions = () => {
+        appState.sections.forEach((s, idx) => {
+          s.isOpen = previousStates[idx];
+        });
+        renderPreviewAccordions();
+        window.removeEventListener("afterprint", restoreAccordions);
+      };
+
+      window.addEventListener("afterprint", restoreAccordions);
+
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (err) {
+          restoreAccordions();
+          showToast("No se pudo abrir el diálogo de PDF");
+        }
+      }, 150);
+    }
+
+    function exportProjectJSON() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      downloadFile(jsonStr, "proyecto-procesos.json", "application/json;charset=utf-8");
+      showToast("Configuración guardada en JSON");
+    }
+
+    function bindImportJSON() {
+      const input = document.getElementById("importJsonInput");
+      input.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            appState = {
+              ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+              ...parsed,
+              colors: { ...DEFAULT_COLORS, ...(parsed.colors || {}) },
+              logoVisible: parsed.logoVisible !== false,
+              fontFamily: parsed.fontFamily || "CIBFont Sans",
+              sectionTypography: { ...DEFAULT_STATE.sectionTypography, ...(parsed.sectionTypography || {}) },
+              headerTypography: {
+                ...DEFAULT_STATE.headerTypography,
+                ...(parsed.headerTypography || {}),
+                title: { ...DEFAULT_STATE.headerTypography.title, ...(parsed.headerTypography?.title || {}) },
+                subtitle: { ...DEFAULT_STATE.headerTypography.subtitle, ...(parsed.headerTypography?.subtitle || {}) },
+                disclaimer: { ...DEFAULT_STATE.headerTypography.disclaimer, ...(parsed.headerTypography?.disclaimer || {}) },
+                search: { ...DEFAULT_STATE.headerTypography.search, ...(parsed.headerTypography?.search || {}) }
+              },
+              sections: Array.isArray(parsed.sections) ? parsed.sections.map(normalizeSectionTypography) : []
+            };
+            bindHeaderInputs();
+            bindTypographyControls();
+            renderSectionsEditor();
+            renderColorsControls();
+            applyAllColorsToCSS();
+            renderPreviewHeader();
+            renderPreviewAccordions();
+            saveStateToStorage();
+            showToast("Proyecto JSON cargado correctamente");
+          } catch (err) {
+            showToast("Error: archivo JSON inválido");
+          }
+          input.value = "";
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toastNotification");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
