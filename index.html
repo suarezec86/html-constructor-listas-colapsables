@@ -2550,6 +2550,30 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
       flex-direction: column;
       gap: 24px;
     }
+    .export-pdf-row {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+      margin-bottom: -12px;
+    }
+    .export-pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: #2563eb;
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+    }
+    .export-pdf-btn:hover { background: #1d4ed8; }
+    .export-pdf-btn:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.3); outline-offset: 2px; }
     .doc-header {
       text-align: center;
       display: flex;
@@ -2710,16 +2734,90 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
       padding: 1px 3px;
       border-radius: 4px;
     }
+    @page {
+      size: auto;
+      margin: 14mm;
+    }
     @media print {
-      .accordion-copy-btn { display: none !important; }
-      .accordion-panel { display: block !important; }
+      /* Conservar los colores y fondos del diseño en la impresión/PDF. */
+      *,
+      *::before,
+      *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html,
+      body {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: var(--color-page-bg) !important;
+      }
+
+      body {
+        color: var(--color-title) !important;
+      }
+
+      .container {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        gap: 16px !important;
+      }
+
+      .export-pdf-row,
+      .accordion-copy-btn,
+      .search-section {
+        display: none !important;
+      }
+
+      .doc-header,
+      .logo-disclaimer-card,
+      .accordion-item,
+      .accordion-header-row,
+      .accordion-trigger,
+      .accordion-panel {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
       .logo-disclaimer-card {
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
         text-align: left !important;
+        background-color: var(--color-disclaimer-bg) !important;
+        border-color: var(--color-disclaimer-border) !important;
       }
+
       .doc-logo-wrapper { flex: 0 0 auto !important; }
+
+      .accordion-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        overflow: visible !important;
+        background-color: var(--color-card-bg) !important;
+        border-color: var(--color-accordion-border) !important;
+      }
+
+      .accordion-header-row,
+      .accordion-trigger {
+        background-color: var(--color-accordion-header-bg) !important;
+        color: var(--color-accordion-title) !important;
+      }
+
+      .accordion-panel {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        background-color: var(--color-accordion-body-bg) !important;
+        color: var(--color-accordion-body-text) !important;
+        border-top-color: var(--color-accordion-border) !important;
+      }
+
+      .accordion-chevron { display: none !important; }
     }
     @media (max-width: 640px) {
       .logo-disclaimer-card { flex-direction: column; text-align: center; }
@@ -2728,6 +2826,17 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
 </head>
 <body>
   <main class="container">
+    <div class="export-pdf-row">
+      <button type="button" class="export-pdf-btn" id="exportPdfButton" onclick="exportFinalPDF()" aria-label="Exportar a PDF">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <path d="M12 18v-6"></path>
+          <polyline points="9 15 12 18 15 15"></polyline>
+        </svg>
+        <span>Exportar a PDF</span>
+      </button>
+    </div>
     <header class="doc-header">
       <h1 class="doc-title" style="font-family:${escapeHTML(appState.headerTypography.title.fontFamily)};font-size:${Number(appState.headerTypography.title.size)}px">${escapeHTML(appState.title)}</h1>
       ${appState.subtitle ? `<p class="doc-subtitle" style="font-family:${escapeHTML(appState.headerTypography.subtitle.fontFamily)};font-size:${Number(appState.headerTypography.subtitle.size)}px">${escapeHTML(appState.subtitle)}</p>` : ""}
@@ -2893,6 +3002,39 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
 
     function setAll(v) { SECTIONS.forEach(s => s.isOpen = v); render(); }
     document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(); });
+
+    // Abre el diálogo de impresión para guardar el documento completo como PDF.
+    // Antes de imprimir quita cualquier filtro de búsqueda y luego lo restaura.
+    function exportFinalPDF() {
+      const previousQuery = query;
+      const searchInput = document.getElementById("searchInput");
+      const previousSearchValue = searchInput ? searchInput.value : "";
+
+      query = "";
+      if (searchInput) searchInput.value = "";
+      render();
+
+      let restored = false;
+      const restoreView = () => {
+        if (restored) return;
+        restored = true;
+        query = previousQuery;
+        if (searchInput) searchInput.value = previousSearchValue;
+        render();
+        window.removeEventListener("afterprint", restoreView);
+      };
+
+      window.addEventListener("afterprint", restoreView, { once: true });
+      window.setTimeout(() => {
+        try {
+          window.print();
+        } catch (error) {
+          restoreView();
+          window.alert("No se pudo abrir el diálogo de impresión. Intenta usar Ctrl+P o Cmd+P.");
+        }
+      }, 150);
+    }
+
     render();
   <\/script>
 </body>
