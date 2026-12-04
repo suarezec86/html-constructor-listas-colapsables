@@ -2,6 +2,8 @@
 
 Aplicación web para crear manuales, guías y listas interactivas con secciones desplegables. Permite editar el contenido, personalizar su apariencia y exportar el resultado para compartirlo o imprimirlo.
 
+Está diseñada como una solución **100 % autocontenida en un solo archivo (`index.html`)**, compatible con el protocolo `file://` y sin dependencias externas.
+
 ## Funcionalidades
 
 ### Edición y diseño
@@ -27,12 +29,12 @@ Aplicación web para crear manuales, guías y listas interactivas con secciones 
 ## Requisitos
 
 - Un navegador web moderno.
-- No requiere instalación ni servidor.
+- No requiere instalación, servidor ni conexión a internet (funciona directo vía `file://`).
 
 ## Cómo empezar
 
 1. Descarga o clona este repositorio.
-2. Abre `index.html` en tu navegador.
+2. Abre `index.html` en tu navegador (puedes abrirlo con doble clic directo desde tu equipo).
 3. Edita el título, subtítulo y contenido de las secciones.
 4. Ajusta los colores, las tipografías, el logotipo y el aviso legal.
 5. Guarda el proyecto en JSON para conservar una versión editable.
@@ -47,7 +49,7 @@ El archivo JSON conserva la información del proyecto para que puedas volver a c
 ## Exportación
 
 ### HTML
-Genera una versión independiente del manual que puedes abrir en un navegador y compartir como archivo.
+Genera una versión independiente y autocontenida del manual que puedes abrir en un navegador y compartir como archivo.
 
 La versión exportada incluye la navegación por secciones y la búsqueda del contenido.
 
@@ -56,13 +58,13 @@ La opción de exportación a PDF abre el diálogo de impresión del navegador. A
 
 Para conservar los colores y fondos, activa **Gráficos de fondo** en las opciones de impresión, si tu navegador muestra esa configuración.
 
-## Tecnologías
+## Arquitectura y tecnologías
 
-- HTML5
-- CSS3
-- JavaScript
-- Ejecución directa en el navegador
+- **HTML5:** estructura principal del editor y de los manuales generados.
+- **CSS3 (embebido):** estilos integrados dentro de `index.html` para evitar rutas externas rotas al abrir en local.
+- **JavaScript Vanilla (embebido):** lógica completa de edición, búsqueda, exportación e importación JSON sin librerías ni frameworks externos.
+- **Ejecución directa en el navegador:** arquitectura de archivo único compatible con `file://`.
 
 ## Licencia
 
-Libre de uso.
+Este proyecto se distribuye bajo la licencia **MIT** (libre uso, modificación y distribución).
