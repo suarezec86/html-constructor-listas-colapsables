@@ -1,34 +1,33 @@
+# Constructor de listas colapsables
 
-# Process Manual Builder
+Aplicación web visual para crear y personalizar listas colapsables interactivas.
 
-A visual web application to create and customize interactive process manuals.
+## Características
 
-## Features
+- Editor visual con vista previa en tiempo real.
+- Títulos y subtítulos personalizables.
+- Secciones editables y menús desplegables.
+- Colores personalizados mediante códigos HEX.
+- Configuración de logotipo y avisos legales.
+- Función de búsqueda.
+- Exportación de manuales a HTML y PDF.
+- Guardar y cargar proyectos mediante archivos JSON.
 
-- Visual editor with live preview.
-- Customizable titles and subtitles.
-- Editable sections and collapsible menus.
-- Custom colors using HEX values.
-- Logo and disclaimer configuration.
-- Search functionality.
-- Export manuals to HTML and PDF.
-- Save and load projects using JSON.
-
-## Technologies
+## Tecnologías
 
 - HTML5
 - CSS3
 - JavaScript
-- Browser-based application
+- Aplicación basada en navegador.
 
-## Getting Started
+## Cómo empezar
 
-1. Clone this repository.
-2. Open `index.html` in your browser.
-3. Start creating your process manual.
+1. Clona este repositorio.
+2. Abre el archivo `index.html` en tu navegador.
+3. Comienza a crear tu manual de procesos.
 
-No installation required.
+No requiere instalación.
 
-## License
+## Licencia
 
-See repository license for usage terms.
+Libre de uso.
