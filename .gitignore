@@ -1,1 +1,4 @@
 *.json
+*.pdf
+*.html
+!index.html

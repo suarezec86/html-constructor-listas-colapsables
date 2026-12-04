@@ -1013,6 +1013,15 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
+      .logo-disclaimer-card {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        text-align: left !important;
+      }
+      .doc-logo-wrapper {
+        flex: 0 0 auto !important;
+      }
 
       html, body, .app-shell, .preview-pane {
         height: auto !important;
@@ -2443,7 +2452,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
        EXPORTACIÓN DE ARCHIVO HTML FINAL (AUTOCONTENIDO, SIN PANEL DE CONTROL)
        ========================================================================== */
     function exportFinalHTML() {
-      const c = appState.colors;
+      const c = { ...DEFAULT_COLORS, ...(appState.colors || {}) };
       const hasLogo = appState.logoType !== "none" && Boolean(appState.logoData);
       const showLogoGraphic = hasLogo && appState.logoVisible !== false;
       const hasDisclaimer = Boolean(appState.disclaimer && appState.disclaimer.trim());
@@ -2472,6 +2481,24 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
           isOpen: Boolean(s.isOpen)
         }))
       ).replace(/<\/script>/gi, "<\\/script>");
+
+      // Incluir las secciones también como HTML inicial. Así el contenido
+      // aparece incluso si el navegador bloquea o falla al ejecutar el script.
+      const sectionsMarkup = appState.sections.map((section) => {
+        const isOpen = Boolean(section.isOpen);
+        const iconMarkup = section.svgIcon && section.svgIcon.trim()
+          ? `<span class="accordion-custom-svg" aria-hidden="true">${section.svgIcon.trim()}</span>`
+          : `<span class="accordion-step-dot"></span>`;
+        return `<article class="accordion-item${isOpen ? " open" : ""}">
+          <div class="accordion-header-row">
+            <button type="button" class="accordion-trigger" aria-expanded="${isOpen ? "true" : "false"}">
+              <span class="accordion-title-wrap">${iconMarkup}<span>${escapeHTML(section.title || "")}</span></span>
+              <span class="accordion-chevron" aria-hidden="true">⌄</span>
+            </button>
+          </div>
+          <div class="accordion-panel">${section.content || ""}</div>
+        </article>`;
+      }).join("\n");
 
       const standaloneHTML = `<!DOCTYPE html>
 <html lang="es">
@@ -2681,6 +2708,13 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
     @media print {
       .accordion-copy-btn { display: none !important; }
       .accordion-panel { display: block !important; }
+      .logo-disclaimer-card {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        text-align: left !important;
+      }
+      .doc-logo-wrapper { flex: 0 0 auto !important; }
     }
     @media (max-width: 640px) {
       .logo-disclaimer-card { flex-direction: column; text-align: center; }
@@ -2708,7 +2742,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         </div>
       </div>
     </section>
-    <section class="accordions-list" id="accordionsList"></section>
+    <section class="accordions-list" id="accordionsList">${sectionsMarkup}</section>
   </main>
   <script>
     const SECTIONS = ${sectionsDataJson};
@@ -2749,7 +2783,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "accordion-trigger";
-        btn.style.fontFamily = "\"" + ${JSON.stringify(appState.sectionTypography.fontFamily)}.replace(/"/g, "") + "\", sans-serif";
+        btn.style.fontFamily = ${JSON.stringify(appState.sectionTypography.fontFamily)};
         btn.style.fontSize = ${Number(appState.sectionTypography.titleSize)} + "px";
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         const iconLead = (sec.svgIcon && sec.svgIcon.trim())
@@ -2764,7 +2798,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         });
         const panel = document.createElement("div");
         panel.className = "accordion-panel";
-        panel.style.fontFamily = "\"" + ${JSON.stringify(appState.sectionTypography.fontFamily)}.replace(/"/g, "") + "\", sans-serif";
+        panel.style.fontFamily = ${JSON.stringify(appState.sectionTypography.fontFamily)};
         panel.style.fontSize = ${Number(appState.sectionTypography.contentSize)} + "px";
         panel.innerHTML = highlightHtml(sec.content || "", rawQ);
         const headerRow = document.createElement("div");
@@ -2778,7 +2812,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         copyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>';
         copyBtn.addEventListener("click", (event) => {
           event.stopPropagation();
-          copyHtmlToClipboard('<h2>' + esc(sec.title || "Sección sin título") + '</h2>\n' + (sec.content || ""), copyBtn);
+          copyHtmlToClipboard('<h2>' + esc(sec.title || "Sección sin título") + '</h2>\\n' + (sec.content || ""), copyBtn);
         });
         headerRow.appendChild(copyBtn);
         const plainCopyBtn = document.createElement("button");
@@ -2789,7 +2823,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         plainCopyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy preview-icon" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
         plainCopyBtn.addEventListener("click", (event) => {
           event.stopPropagation();
-          copyPlainText((sec.title || "Sección sin título") + '\n\n' + stripHtml(sec.content || ""), plainCopyBtn);
+          copyPlainText((sec.title || "Sección sin título") + '\\n\\n' + stripHtml(sec.content || ""), plainCopyBtn);
         });
         headerRow.appendChild(plainCopyBtn);
         art.appendChild(headerRow);
@@ -2828,15 +2862,16 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
     function stripHtmlWithLineBreaks(html) {
       const root = document.createElement("div"); root.innerHTML = html || "";
       const blocks = new Set(["ADDRESS","ARTICLE","BLOCKQUOTE","DIV","DL","DT","DD","H1","H2","H3","H4","H5","H6","LI","OL","P","PRE","SECTION","TABLE","TR"]);
+      const newline = String.fromCharCode(10);
       function walk(node) {
         if (node.nodeType === 3) return node.nodeValue || "";
         if (node.nodeType !== 1) return "";
-        if (node.tagName === "BR") return "\n";
+        if (node.tagName === "BR") return newline;
         let out = ""; node.childNodes.forEach(child => out += walk(child));
-        if (blocks.has(node.tagName)) out += "\n";
+        if (blocks.has(node.tagName)) out += newline;
         return out;
       }
-      return walk(root).replace(/[ \t]+\n/g,"\n").replace(/\n[ \t]+/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+      return walk(root).split(newline).map(line => line.replace(/[ \\t]+$/, "")).join(newline).trim();
     }
     async function copyPlainText(text, button) {
       try {
@@ -2941,15 +2976,26 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
     }
 
     function downloadFile(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
+      // Mantener la URL activa mientras el navegador inicia la descarga.
+      // Revocarla inmediatamente después de click() puede generar archivos
+      // vacíos o descargas incompletas en algunos navegadores.
+      const blob = new Blob(["\uFEFF", content], { type: mimeType });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = filename;
+      link.style.display = "none";
+      link.rel = "noopener";
+
+      document.body.appendChild(link);
+
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
     }
 
     let toastTimer = null;
