@@ -405,9 +405,14 @@
       transition: all 0.12s ease;
     }
 
-    .format-btn:hover {
+    .format-btn:hover:not(:disabled) {
       background-color: #334155;
       color: #ffffff;
+    }
+
+    .format-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
     }
 
     .format-btn.active {
@@ -422,6 +427,39 @@
       margin: 0 3px;
     }
 
+    .html-source-btn {
+      margin-left: auto;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid #475569;
+      background-color: #0f172a;
+      color: #cbd5e1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .html-source-btn:hover {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    .html-source-btn.active {
+      background-color: var(--panel-accent);
+      border-color: var(--panel-accent);
+      color: #ffffff;
+    }
+
+    .html-source-btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
     .rich-editable-area {
       min-height: 100px;
       max-height: 240px;
@@ -431,6 +469,21 @@
       line-height: 1.55;
       color: #f8fafc;
       outline: none;
+    }
+
+    .rich-raw-html-area {
+      width: 100%;
+      min-height: 130px;
+      max-height: 260px;
+      resize: vertical;
+      border: none;
+      outline: none;
+      padding: 10px 12px;
+      background-color: #090f1d;
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
     }
 
     .rich-editable-area:empty:before {
@@ -719,7 +772,6 @@
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    /* Evita la X nativa del navegador; se conserva el botón personalizado de la derecha. */
     .doc-search-input::-webkit-search-cancel-button,
     .doc-search-input::-webkit-search-decoration,
     .doc-search-input::-webkit-search-results-button,
@@ -1434,7 +1486,7 @@
     const DEFAULT_STATE = {
       title: "Guía Estándar de Procesos Operativos",
       subtitle: "Documentación interactiva de flujos de trabajo, políticas y pasos de ejecución",
-      logoType: "svg", // "svg" | "image" | "none"
+      logoType: "svg",
       logoData: DEFAULT_SVG_LOGO,
       logoVisible: true,
       logoSize: 72,
@@ -1584,7 +1636,7 @@
     /* ==========================================================================
        VINCULACIÓN DE CONTROLES DEL ENCABEZADO (TÍTULO, SUBTÍTULO, LOGO, DISCLAIMER)
        ========================================================================== */
-const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
+    const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
 
     function bindTypographyControls() {
       const headerKeys = ["title", "subtitle", "disclaimer", "search"];
@@ -1628,7 +1680,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
       sectionContentSize.addEventListener("input", updateSections);
     }
 
-        function bindHeaderInputs() {
+    function bindHeaderInputs() {
       const inputTitle = document.getElementById("inputPageTitle");
       const inputSubtitle = document.getElementById("inputPageSubtitle");
       const inputDisclaimer = document.getElementById("inputDisclaimer");
@@ -1727,7 +1779,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
     }
 
     function removeLogo() {
-      // Ocultar no elimina el SVG ni la URL: solo cambia su visibilidad.
       appState.logoVisible = false;
       updateLogoVisibilityButtons();
       renderPreviewHeader();
@@ -1756,7 +1807,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         card.className = "section-editor-card";
         card.dataset.id = sec.id;
 
-        // Cabecera de la tarjeta en el panel (Etiqueta + Subir + Bajar + Eliminar)
         const header = document.createElement("div");
         header.className = "section-card-header";
 
@@ -1767,7 +1817,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         const controls = document.createElement("div");
         controls.className = "section-controls";
 
-        // Botón Subir posición
         const btnUp = document.createElement("button");
         btnUp.type = "button";
         btnUp.className = "icon-action-btn";
@@ -1776,7 +1825,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         btnUp.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
         btnUp.onclick = () => moveSection(index, -1);
 
-        // Botón Bajar posición
         const btnDown = document.createElement("button");
         btnDown.type = "button";
         btnDown.className = "icon-action-btn";
@@ -1785,7 +1833,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         btnDown.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
         btnDown.onclick = () => moveSection(index, 1);
 
-        // Botón Eliminar sección
         const btnDelete = document.createElement("button");
         btnDelete.type = "button";
         btnDelete.className = "icon-action-btn delete";
@@ -1800,7 +1847,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         header.appendChild(badge);
         header.appendChild(controls);
 
-        // Input Título del menú colapsable
         const titleGroup = document.createElement("div");
         titleGroup.className = "form-group";
         const titleLabel = document.createElement("label");
@@ -1821,7 +1867,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         titleGroup.appendChild(titleLabel);
         titleGroup.appendChild(titleInput);
 
-        // Input SVG opcional al lado del título
         const svgGroup = document.createElement("div");
         svgGroup.className = "form-group";
         const svgLabel = document.createElement("label");
@@ -1845,7 +1890,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         svgGroup.appendChild(svgLabel);
         svgGroup.appendChild(svgInput);
 
-        // Editor de Texto Enriquecido (Negrita, Cursiva, Subrayado, Lista)
         const contentGroup = document.createElement("div");
         contentGroup.className = "form-group";
         const contentLabel = document.createElement("label");
@@ -1864,6 +1908,11 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         editable.setAttribute("data-placeholder", "Escribe aquí el contenido de esta sección...");
         editable.innerHTML = sec.content;
 
+        const rawHtmlArea = document.createElement("textarea");
+        rawHtmlArea.className = "rich-raw-html-area";
+        rawHtmlArea.style.display = "none";
+        rawHtmlArea.value = sec.content || "";
+
         const formatButtons = [
           { cmd: "bold", label: "N", title: "Negrita (Ctrl+B)", style: "font-weight:800;" },
           { cmd: "italic", label: "K", title: "Cursiva (Ctrl+I)", style: "font-style:italic; font-family: Georgia, serif;" },
@@ -1877,7 +1926,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
           b.title = fb.title;
           b.innerHTML = `<span style="${fb.style}">${fb.label}</span>`;
           b.addEventListener("mousedown", (e) => {
-            e.preventDefault(); // Evita perder la selección de texto
+            e.preventDefault();
             editable.focus();
             document.execCommand(fb.cmd, false, null);
             syncEditableContent();
@@ -1890,7 +1939,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         divider.className = "toolbar-divider";
         toolbar.appendChild(divider);
 
-        // Botón lista con viñetas
         const btnList = document.createElement("button");
         btnList.type = "button";
         btnList.className = "format-btn";
@@ -1904,7 +1952,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         });
         toolbar.appendChild(btnList);
 
-        // Botón lista numerada
         const btnOrderedList = document.createElement("button");
         btnOrderedList.type = "button";
         btnOrderedList.className = "format-btn";
@@ -1918,7 +1965,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         });
         toolbar.appendChild(btnOrderedList);
 
-        // Botón limpiar formato
         const btnClearFmt = document.createElement("button");
         btnClearFmt.type = "button";
         btnClearFmt.className = "format-btn";
@@ -1932,8 +1978,48 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         });
         toolbar.appendChild(btnClearFmt);
 
+        const btnHtmlCode = document.createElement("button");
+        btnHtmlCode.type = "button";
+        btnHtmlCode.className = "html-source-btn";
+        btnHtmlCode.title = "Editar código HTML";
+        btnHtmlCode.setAttribute("aria-label", "Editar código HTML de esta sección");
+        btnHtmlCode.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code-xml preview-icon"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>`;
+
+        let isRawHtmlMode = false;
+
+        btnHtmlCode.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          isRawHtmlMode = !isRawHtmlMode;
+          btnHtmlCode.classList.toggle("active", isRawHtmlMode);
+
+          if (isRawHtmlMode) {
+            rawHtmlArea.value = appState.sections[index].content || "";
+            editable.style.display = "none";
+            rawHtmlArea.style.display = "block";
+            toolbar.querySelectorAll(".format-btn").forEach((b) => { b.disabled = true; });
+            rawHtmlArea.focus();
+          } else {
+            editable.innerHTML = rawHtmlArea.value;
+            rawHtmlArea.style.display = "none";
+            editable.style.display = "block";
+            toolbar.querySelectorAll(".format-btn").forEach((b) => { b.disabled = false; });
+            syncEditableContent();
+            editable.focus();
+          }
+        });
+
+        rawHtmlArea.addEventListener("input", () => {
+          appState.sections[index].content = rawHtmlArea.value;
+          editable.innerHTML = rawHtmlArea.value;
+          renderPreviewAccordions();
+          saveStateToStorage();
+        });
+
+        toolbar.appendChild(btnHtmlCode);
+
         function syncEditableContent() {
           appState.sections[index].content = editable.innerHTML;
+          rawHtmlArea.value = editable.innerHTML;
           renderPreviewAccordions();
           saveStateToStorage();
         }
@@ -1949,7 +2035,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         editable.addEventListener("keyup", updateToolbarActiveStates);
         editable.addEventListener("mouseup", updateToolbarActiveStates);
 
-        // Pegar como texto plano limpio para no romper estilos
         editable.addEventListener("paste", (e) => {
           e.preventDefault();
           const text = (e.clipboardData || window.clipboardData).getData("text/plain");
@@ -1959,6 +2044,7 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
 
         richWrapper.appendChild(toolbar);
         richWrapper.appendChild(editable);
+        richWrapper.appendChild(rawHtmlArea);
 
         contentGroup.appendChild(contentLabel);
         contentGroup.appendChild(richWrapper);
@@ -1987,7 +2073,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
       saveStateToStorage();
       showToast("Sección agregada");
 
-      // Hacer scroll al final del panel lateral para ver la nueva tarjeta
       const sidebarBody = document.querySelector(".sidebar-body");
       sidebarBody.scrollTop = sidebarBody.scrollHeight;
     }
@@ -2482,8 +2567,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
         }))
       ).replace(/<\/script>/gi, "<\\/script>");
 
-      // Incluir las secciones también como HTML inicial. Así el contenido
-      // aparece incluso si el navegador bloquea o falla al ejecutar el script.
       const sectionTypography = appState.sectionTypography || DEFAULT_STATE.sectionTypography;
       const sectionFontFamily = escapeHTML(sectionTypography.fontFamily || "CIBFont Sans");
       const sectionTitleSize = Number(sectionTypography.titleSize) || 17;
@@ -2739,7 +2822,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
       margin: 14mm;
     }
     @media print {
-      /* Conservar los colores y fondos del diseño en la impresión/PDF. */
       *,
       *::before,
       *::after {
@@ -3003,8 +3085,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
     function setAll(v) { SECTIONS.forEach(s => s.isOpen = v); render(); }
     document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(); });
 
-    // Abre el diálogo de impresión para guardar el documento completo como PDF.
-    // Antes de imprimir quita cualquier filtro de búsqueda y luego lo restaura.
     function exportFinalPDF() {
       const previousQuery = query;
       const searchInput = document.getElementById("searchInput");
@@ -3123,9 +3203,6 @@ const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
     }
 
     function downloadFile(content, filename, mimeType) {
-      // Mantener la URL activa mientras el navegador inicia la descarga.
-      // Revocarla inmediatamente después de click() puede generar archivos
-      // vacíos o descargas incompletas en algunos navegadores.
       const blob = new Blob(["\uFEFF", content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
