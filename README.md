@@ -4,6 +4,9 @@ Aplicación web para crear manuales, guías y listas interactivas con secciones 
 
 Está diseñada como una solución **100 % autocontenida en un solo archivo (`index.html`)**, compatible con el protocolo `file://` y sin dependencias externas.
 
+# GitHub Pages
+[https://suarezec86.github.io/html-constructor-listas-colapsables/](https://suarezec86.github.io/html-constructor-listas-colapsables/)
+
 ## Funcionalidades
 
 ### Edición y diseño
