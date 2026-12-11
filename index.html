@@ -299,6 +299,21 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .mode-switch-control {
+      display:inline-flex; align-items:center; gap:8px; min-height:34px;
+      padding:4px 9px; border:1px solid rgba(100,116,139,.55); border-radius:9px;
+      background:transparent; color:var(--color-title); font:600 12px Arial,sans-serif;
+      cursor:pointer; white-space:nowrap;
+    }
+    .mode-switch-control:hover { border-color:#64748b; }
+    .mode-switch-track { width:32px; height:18px; border-radius:999px; background:#9ca3af; position:relative; flex:0 0 auto; transition:background .18s ease; }
+    .mode-switch-track::after { content:""; position:absolute; width:14px; height:14px; left:2px; top:2px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0004; transition:transform .18s ease; }
+    .mode-switch-control[aria-checked="true"] .mode-switch-track { background:#16a34a; }
+    .mode-switch-control[aria-checked="true"] .mode-switch-track::after { transform:translateX(14px); }
+    .mode-switch-control:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+    .mode-switch-label { min-width:88px; text-align:left; }
+    .app-dark-theme .mode-switch-control { color:var(--color-title); border-color:#555b66; }
+    @media (max-width:620px) { .top-viewer-toolbar { justify-content:flex-start; gap:6px; } .mode-switch-control { padding:4px 7px; } .mode-switch-label { min-width:auto; } }
 
     .viewer-outline-btn {
       background: transparent;
@@ -1068,6 +1083,62 @@
       transform: translateY(0);
     }
 
+
+    /* Ajustes de interfaz */
+    .section-indent-controls { position:absolute; left:-28px; top:0; padding-top:10px; z-index:2; }
+    .element-palette-wrap { position:relative; display:inline-flex; align-items:center; }
+    .element-palette-popover { position:absolute; z-index:60; top:28px; left:0; display:flex; align-items:center; gap:5px; padding:7px; border:1px solid #9ca3af; border-radius:8px; background:#fff; box-shadow:0 6px 18px rgba(0,0,0,.18); }
+    .element-palette-popover[hidden] { display:none; }
+    .element-palette-popover input[type="color"] { width:28px; height:26px; border:0; padding:0; background:transparent; cursor:pointer; }
+    .element-palette-popover input[type="text"] { width:78px; padding:5px; border:1px solid #cbd5e1; border-radius:5px; color:#111827; font:11px monospace; }
+    .header-line-row { align-items:center; }
+    .header-line-row .element-palette-wrap { flex-shrink:0; }
+    .disclaimer-side-tools { flex-direction:row; align-items:center; }
+    .drawer-heading { width:100%; }
+    .section-svg-drawer { display:flex; flex-direction:column; gap:7px; }
+
+    .app-shell { width: 100%; }
+    .preview-pane { width: 100%; }
+    .icon-toolbar-btn { width: 36px; height: 34px; padding: 0; align-items: center; justify-content: center; }
+    .icon-toolbar-btn svg { width: 17px; height: 17px; }
+    .drawer-heading { display:flex; align-items:center; justify-content:flex-start; gap:10px; margin-bottom:8px; }
+    .drawer-heading .drawer-close-btn { order:-1; flex:0 0 auto; margin-right:2px; }
+    .drawer-heading > strong { order:0; }
+    .font-popover .popover-close-btn { display:flex; margin:0 0 7px 0; }
+    .drawer-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:7px 0; }
+    .drawer-close-btn { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border:1px solid currentColor; border-radius:6px; background:transparent; color:inherit; cursor:pointer; }
+    .drawer-more-icons { display:inline-block; margin-top:7px; color:#2563eb; font-weight:700; text-decoration:underline; }
+    .section-hierarchy-number { margin-right:auto; color:#64748b; font:600 10px/1 Arial,sans-serif; padding:2px 5px; border-radius:4px; background:rgba(100,116,139,.12); }
+    .add-section-inline-btn { align-self:flex-start; display:inline-flex; align-items:center; gap:5px; padding:4px 8px; margin-top:-7px; border:1px dashed rgba(100,116,139,.55); border-radius:6px; background:transparent; color:var(--color-subtitle); font:600 11px Arial,sans-serif; cursor:pointer; }
+    .add-section-inline-btn:hover { border-color:#2563eb; color:#2563eb; }
+    .indent-arrow-btn:disabled { opacity:.3; cursor:not-allowed; }
+    .section-row-outer { position:relative; }
+    .accordion-item { min-width:0; }
+    .body-visibility-btn { margin-left:2px; }
+
+    /* En edición, los controles ocupan poco espacio y no fuerzan nuevas filas. */
+    .edit-only-control { vertical-align:middle; }
+    .header-line-row { min-width:0; flex-wrap:nowrap; gap:6px; }
+    .header-line-row > h1, .header-line-row > p { min-width:0; }
+    .header-line-row .font-trigger-btn { flex:0 0 auto; padding:3px 6px; font-size:11px; }
+    .section-body-toolbar { min-height:30px; padding:3px 6px; margin-bottom:6px; }
+    .section-row-outer { gap:4px; }
+    .section-indent-controls { width:22px; }
+    .section-outer-right-controls { gap:3px; }
+
+    .app-dark-theme {
+      --color-page-bg:#17191d; --color-card-bg:#24272d; --color-title:#f3f4f6; --color-subtitle:#c4c9d1;
+      --color-disclaimer-bg:#4a3b12; --color-disclaimer-border:#8a6b16; --color-disclaimer-text:#fff7d6;
+      --color-search-bg:#24272d; --color-search-border:#6b7280; --color-search-text:#f9fafb;
+      --color-accordion-header-bg:#30343b; --color-accordion-header-hover:#3c414a; --color-accordion-title:#f9fafb;
+      --color-accordion-body-bg:#24272d; --color-accordion-body-text:#e5e7eb; --color-accordion-border:#424751;
+      --color-accent:#facc15; --color-highlight-bg:#6b5414; --color-highlight-text:#fff7d6;
+    }
+    .app-dark-theme .viewer-outline-btn { color:var(--color-title); border-color:#555b66; }
+    .app-dark-theme .mini-icon-btn, .app-dark-theme .indent-arrow-btn, .app-dark-theme .outer-action-btn { background:#30343b; color:#f3f4f6; border-color:#555b66; }
+    .app-dark-theme .logo-editor-drawer, .app-dark-theme .section-svg-drawer { background:#252930; color:#f3f4f6; border-color:#555b66; }
+    .app-dark-theme .logo-editor-drawer textarea, .app-dark-theme .logo-editor-drawer input[type="text"], .app-dark-theme .section-svg-drawer textarea { background:#17191d; color:#f3f4f6; border-color:#555b66; }
+
     @media print {
       * {
         -webkit-print-color-adjust: exact !important;
@@ -1140,70 +1211,36 @@
     <!-- ======================================================================
          PANEL DE CONTROL IZQUIERDO (SOLO COLORES HEX)
          ====================================================================== -->
-    <aside class="control-sidebar" id="controlSidebar" aria-label="Panel de colores HEX">
-      <div class="sidebar-header">
-        <div class="sidebar-brand">
-          <div class="sidebar-brand-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-            </svg>
-          </div>
-          <div class="sidebar-title-group">
-            <h2>Constructor de listas colapsables</h2>
-          </div>
-        </div>
-        <div class="sidebar-header-actions">
-          <button type="button" class="btn-sm" id="panelThemeToggleBtn" onclick="togglePanelTheme()" title="Cambiar tema del panel">
-            ☀️ Light
-          </button>
-          <button type="button" class="btn-sm" id="closeSidebarMobileBtn" style="display: none;" onclick="toggleMobileSidebar(false)">
-            ✕ Cerrar
-          </button>
-        </div>
-      </div>
 
-      <div class="sidebar-body">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-          <span class="form-hint">Colores HEX de toda la página</span>
-          <button type="button" class="btn-sm" onclick="resetDefaultColors()">↺ Restaurar</button>
-        </div>
-        <div id="colorsControlContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
-      </div>
-    </aside>
 
     <!-- ======================================================================
          ZONA DERECHA: VISTA PREVIA Y EDICIÓN EN VIVO
          ====================================================================== -->
     <main class="preview-pane" id="previewPane">
-      <div class="mobile-bar">
-        <span style="font-size: 13px; font-weight: 700;">Constructor de listas colapsables</span>
-        <button type="button" class="btn-sm" onclick="toggleMobileSidebar(true)">🎨 Colores</button>
-      </div>
-
       <div class="preview-container">
         <!-- Barra superior derecha: 4 botones + Modo edición -->
         <div class="top-viewer-toolbar">
-          <button type="button" class="viewer-outline-btn" onclick="exportFinalHTML()">Descargar HTML</button>
-          <button type="button" class="viewer-outline-btn" onclick="exportFinalPDF()">Descargar PDF</button>
-          <button type="button" class="viewer-outline-btn" onclick="exportProjectJSON()">Guardar JSON</button>
-          <button type="button" class="viewer-outline-btn" onclick="document.getElementById('importJsonInput').click()">Cargar JSON</button>
+          <button type="button" class="viewer-outline-btn icon-toolbar-btn" onclick="exportFinalHTML()" title="Descargar HTML" aria-label="Descargar HTML"><span class="lucide-icon" data-icon="download"></span></button>
+          <button type="button" class="viewer-outline-btn icon-toolbar-btn" onclick="exportFinalPDF()" title="Descargar PDF" aria-label="Descargar PDF"><span class="lucide-icon" data-icon="file-pdf"></span></button>
+          <button type="button" class="viewer-outline-btn icon-toolbar-btn" onclick="exportProjectJSON()" title="Guardar JSON" aria-label="Guardar JSON"><span class="lucide-icon" data-icon="save"></span></button>
+          <button type="button" class="viewer-outline-btn icon-toolbar-btn" onclick="document.getElementById('importJsonInput').click()" title="Cargar JSON" aria-label="Cargar JSON"><span class="lucide-icon" data-icon="folder-open"></span></button>
           <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
-          <button type="button" class="viewer-outline-btn active" id="editModeToggleBtn" onclick="toggleEditMode()">Editar: ON</button>
+          <button type="button" class="mode-switch-control" id="themeToggleBtn" role="switch" aria-checked="false" onclick="togglePanelTheme()" title="Cambiar entre tema claro y oscuro"><span class="lucide-icon" data-icon="moon"></span><span class="mode-switch-label" id="themeToggleLabel">Modo oscuro</span><span class="mode-switch-track" aria-hidden="true"></span></button>
+          <button type="button" class="mode-switch-control" id="editModeToggleBtn" role="switch" aria-checked="true" onclick="toggleEditMode()" title="Activar o desactivar las herramientas de edición"><span class="lucide-icon" data-icon="pencil"></span><span class="mode-switch-label" id="editModeToggleLabel">Modo edición</span><span class="mode-switch-track" aria-hidden="true"></span></button>
         </div>
 
         <!-- 1. Título y 2. Subtítulo -->
         <header class="doc-header-block">
           <div class="header-line-row">
             <h1 class="doc-main-title" id="previewTitle"></h1>
+            <span class="edit-only-control" id="titlePaletteMount"></span>
             <button type="button" class="font-trigger-btn edit-only-control" id="titleFontBtn" onclick="toggleFontPopover('title')">Fuente</button>
           </div>
           <div class="font-popover" id="popover-title"></div>
 
           <div class="header-line-row">
             <p class="doc-subtitle" id="previewSubtitle"></p>
+            <span class="edit-only-control" id="subtitlePaletteMount"></span>
             <button type="button" class="font-trigger-btn edit-only-control" id="subtitleFontBtn" onclick="toggleFontPopover('subtitle')">Fuente</button>
           </div>
           <div class="font-popover" id="popover-subtitle"></div>
@@ -1222,11 +1259,13 @@
                   <button type="button" class="mini-icon-btn" id="logoEyeBtn" onclick="toggleLogoVisibility()" title="Ocultar / mostrar logo">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                   </button>
+                  <span id="logoPaletteMount"></span>
                 </div>
               </div>
               <div class="doc-disclaimer-text" id="previewDisclaimer"></div>
             </div>
             <div class="disclaimer-side-tools edit-only-control">
+              <span class="edit-only-control" id="disclaimerPaletteMount"></span>
               <button type="button" class="font-trigger-btn" id="disclaimerFontBtn" onclick="toggleFontPopover('disclaimer')">Fuente</button>
             </div>
           </section>
@@ -1253,6 +1292,7 @@
               />
               <button type="button" class="search-clear-btn" id="searchClearBtn" title="Limpiar búsqueda" onclick="clearSearch()">✕</button>
             </div>
+            <span class="edit-only-control" id="searchPaletteMount"></span>
             <button type="button" class="mini-icon-btn edit-only-control" id="searchPlaceholderPencilBtn" onclick="togglePlaceholderEditor()" title="Editar texto guía de búsqueda" style="width: 34px; height: 34px;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
             </button>
@@ -1278,9 +1318,6 @@
         <!-- 5. Menús Colapsables -->
         <section class="accordions-list" id="previewAccordionsList" aria-label="Secciones del proceso"></section>
 
-        <div class="edit-only-control add-section-bottom-btn">
-          <button type="button" class="viewer-outline-btn" onclick="addNewSection()">+ Agregar sección</button>
-        </div>
       </div>
     </main>
   </div>
@@ -1289,6 +1326,34 @@
   <div class="toast-notification" id="toastNotification" role="status" aria-live="polite"></div>
 
   <script>
+    const LUCIDE_PATHS = {
+      "download": `<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>`,
+      "file-pdf": `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h2a1.5 1.5 0 0 1 0 3H8v-3Zm0 3v2m5-5v5m0-5h2a2.5 2.5 0 0 1 0 5h-2"/>`,
+      "save": `<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>`,
+      "folder-open": `<path d="m6 14 1.5-2h13l-2 8H4l-2-8h4"/><path d="M2 12V5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v5"/>`,
+      "moon": `<path d="M20.985 12.486A9 9 0 1 1 11.514 3.015a7 7 0 0 0 9.471 9.471Z"/>`,
+      "sun": `<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>`,
+      "pencil": `<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>`,
+      "copy": `<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>`,
+      "eye": `<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>`,
+      "eye-off": `<path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.3 4.2 9.9 6.7a1 1 0 0 1 0 .6 16 16 0 0 1-3.2 3.8"/><path d="M6.2 6.2A17 17 0 0 0 2.1 11.7a1 1 0 0 0 0 .6C3.7 14.8 7 19 12 19c1 0 2-.2 2.9-.5"/>`,
+      "palette": `<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.7-3.1 1.7 1.7 0 0 1 1.4-2.6H18a3 3 0 0 0 3-3c0-5.1-4-9.3-9-9.3Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10" r="1"/>`,
+      "x": `<path d="m18 6-12 12M6 6l12 12"/>`,
+      "plus": `<path d="M12 5v14M5 12h14"/>`,
+      "arrow-up": `<path d="m18 15-6-6-6 6"/>`,
+      "arrow-down": `<path d="m6 9 6 6 6-6"/>`,
+      "arrow-left": `<path d="m15 18-6-6 6-6"/>`,
+      "arrow-right": `<path d="m9 18 6-6-6-6"/>`,
+      "trash-2": `<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/>`,
+      "rotate-ccw": `<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>`
+    };
+    function lucide(name, size=14) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE_PATHS[name] || LUCIDE_PATHS.palette}</svg>`;
+    }
+    function refreshLucideIcons(root=document) {
+      root.querySelectorAll(".lucide-icon[data-icon]").forEach(el => { el.innerHTML = lucide(el.dataset.icon, 16); });
+    }
+
     /* ==========================================================================
        ESTADO INICIAL Y CONFIGURACIÓN POR DEFECTO (PLANTILLA JSON)
        ========================================================================== */
@@ -1460,27 +1525,46 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       applyPanelTheme();
-      renderColorsControls();
+      refreshLucideIcons();
       applyAllColorsToCSS();
       applyEditModeUI();
       bindHeaderDirectEditing();
       bindSearchInput();
       bindImportJSON();
       renderPreviewHeader();
+      const logoPaletteMount = document.getElementById("logoPaletteMount");
+      if (logoPaletteMount) createElementPalette(logoPaletteMount, appState.logoColor || "#000000", (hex) => {
+        appState.logoColor = hex;
+        const logo = document.getElementById("previewLogoContainer");
+        if (logo) logo.style.color = hex;
+        saveStateToStorage();
+      }, "Color del logo");
+      const paletteConfigs = [
+        ["titlePaletteMount","titleColor","--color-title","#000000","Color del título"],
+        ["subtitlePaletteMount","subtitleColor","--color-subtitle","#000000","Color del subtítulo"],
+        ["disclaimerPaletteMount","disclaimerBg","--color-disclaimer-bg","#FFC300","Color del recuadro de aviso"],
+        ["searchPaletteMount","searchBg","--color-search-bg","#FFFFFF","Color del buscador"]
+      ];
+      paletteConfigs.forEach(([mountId,key,cssVar,fallback,label]) => {
+        const mount=document.getElementById(mountId);
+        if (mount) createElementPalette(mount, appState.colors?.[key] || fallback, (hex) => updateSingleColor(key,cssVar,hex), label);
+      });
       renderPreviewAccordions();
-      handleResponsiveCloseButton();
-      window.addEventListener("resize", handleResponsiveCloseButton);
     });
 
     function applyPanelTheme() {
-      const sidebar = document.getElementById("controlSidebar");
-      const btn = document.getElementById("panelThemeToggleBtn");
       const isLight = appState.panelTheme === "light";
-      if (sidebar) sidebar.classList.toggle("light-theme", isLight);
+      document.body.classList.toggle("app-dark-theme", !isLight);
+      const btn = document.getElementById("themeToggleBtn");
+      const label = document.getElementById("themeToggleLabel");
       if (btn) {
-        btn.innerHTML = isLight ? "🌙 Dark" : "☀️ Light";
-        btn.title = isLight ? "Cambiar panel a modo Dark (#494B50)" : "Cambiar panel a modo Light";
+        btn.setAttribute("aria-checked", String(!isLight));
+        btn.title = isLight ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
+        btn.setAttribute("aria-label", btn.title);
+        const icon = btn.querySelector(".lucide-icon");
+        if (icon) { icon.dataset.icon = isLight ? "moon" : "sun"; icon.innerHTML = lucide(isLight ? "moon" : "sun", 16); }
       }
+      if (label) label.textContent = isLight ? "Modo claro" : "Modo oscuro";
     }
 
     function togglePanelTheme() {
@@ -1493,8 +1577,13 @@
       const isEdit = Boolean(appState.editMode);
       const btn = document.getElementById("editModeToggleBtn");
       if (btn) {
-        btn.textContent = isEdit ? "Editar: ON" : "Editar: OFF";
-        btn.classList.toggle("active", isEdit);
+        btn.setAttribute("aria-checked", String(isEdit));
+        btn.title = isEdit ? "Desactivar las herramientas de edición" : "Activar las herramientas de edición";
+        btn.setAttribute("aria-label", btn.title);
+        const icon = btn.querySelector(".lucide-icon");
+        if (icon) { icon.dataset.icon = isEdit ? "pencil" : "eye"; icon.innerHTML = lucide(isEdit ? "pencil" : "eye", 16); }
+        const label = document.getElementById("editModeToggleLabel");
+        if (label) label.textContent = isEdit ? "Modo edición" : "Modo lectura";
       }
 
       document.querySelectorAll(".edit-only-control").forEach((el) => {
@@ -1535,6 +1624,7 @@
 
     function toggleMobileSidebar(open) {
       const sidebar = document.getElementById("controlSidebar");
+      if (!sidebar) return;
       if (open) sidebar.classList.add("mobile-open");
       else sidebar.classList.remove("mobile-open");
     }
@@ -1654,6 +1744,14 @@
             el.addEventListener("input", applyHdrFont);
           });
         }
+        let closePopover = pop.querySelector(".popover-close-btn");
+        if (!closePopover) {
+          closePopover = document.createElement("button");
+          closePopover.type = "button"; closePopover.className = "drawer-close-btn popover-close-btn";
+          closePopover.title = "Cerrar"; closePopover.setAttribute("aria-label", "Cerrar");
+          closePopover.innerHTML = lucide("x",13); pop.prepend(closePopover);
+        }
+        closePopover.onclick = () => { pop.classList.remove("open"); activeFontPopoverKey = null; };
       });
     }
 
@@ -1674,16 +1772,15 @@
       }
 
       drawer.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn-sm" id="btnDrawerRestoreLogo">🔄 Logo SVG defecto</button>
-            <button type="button" class="btn-sm ${appState.logoVisible === false ? "" : "danger"}" id="btnDrawerToggleLogo">${appState.logoVisible === false ? "Mostrar logo" : "✕ Ocultar logo"}</button>
-          </div>
-          <button type="button" class="btn-sm" id="btnDrawerCopyLogo">📋 Copiar SVG</button>
+        <div class="drawer-heading"><strong>Editar logo</strong><button type="button" class="drawer-close-btn" id="btnCloseLogoDrawer" title="Cerrar" aria-label="Cerrar">${lucide("x",16)}</button></div>
+        <div class="drawer-actions">
+          <button type="button" class="btn-sm" id="btnDrawerRestoreLogo">${lucide("rotate-ccw",13)} Logo por defecto</button>
+          <button type="button" class="btn-sm" id="btnDrawerCopyLogo">${lucide("copy",13)} Copiar SVG</button>
         </div>
         <div>
           <label style="display:block; font-weight:600; margin-bottom:4px;">Código SVG del logo:</label>
           <textarea id="drawerLogoSvgInput" rows="3" style="font-family:monospace;">${escapeHTML(appState.logoType === "svg" ? appState.logoData : "")}</textarea>
+          <div class="drawer-actions"><button type="button" class="btn-sm" id="btnClearLogoSvg">${lucide("trash-2",13)} Borrar contenido</button></div>
           <div class="logo-drawer-link" style="margin-top:4px;">
             <a href="https://lucide.dev/icons/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Más íconos</a>
           </div>
@@ -1698,6 +1795,8 @@
         </div>
       `;
 
+      document.getElementById("btnCloseLogoDrawer").onclick = () => { logoDrawerOpen = false; renderLogoDrawer(); };
+      document.getElementById("btnClearLogoSvg").onclick = () => { document.getElementById("drawerLogoSvgInput").value = ""; appState.logoType = "none"; appState.logoData = ""; renderPreviewHeader(); saveStateToStorage(); };
       document.getElementById("btnDrawerRestoreLogo").onclick = () => {
         appState.logoType = "svg";
         appState.logoData = DEFAULT_SVG_LOGO;
@@ -1706,11 +1805,6 @@
         renderLogoDrawer();
         saveStateToStorage();
         showToast("Logo por defecto restaurado");
-      };
-
-      document.getElementById("btnDrawerToggleLogo").onclick = () => {
-        toggleLogoVisibility();
-        renderLogoDrawer();
       };
 
       document.getElementById("btnDrawerCopyLogo").onclick = () => copyLogoSvgText();
@@ -1768,6 +1862,7 @@
        ========================================================================== */
     function renderColorsControls() {
       const container = document.getElementById("colorsControlContainer");
+      if (!container) return;
       container.innerHTML = "";
 
       COLOR_SCHEMA.forEach((groupObj) => {
@@ -1882,6 +1977,17 @@
       return (Math.max(0, Number(next.level) || 0)) > baseLevel;
     }
 
+    function canIndentSectionRight(index) {
+      const current = appState.sections[index];
+      if (!current) return false;
+      const currentLevel = Math.max(0, Number(current.level) || 0);
+      for (let i = index - 1; i >= 0; i--) {
+        const prevLevel = Math.max(0, Number(appState.sections[i].level) || 0);
+        if (prevLevel <= currentLevel) return true;
+      }
+      return false;
+    }
+
     function indentSectionRight(index) {
       const current = appState.sections[index];
       if (!current) return;
@@ -1952,13 +2058,17 @@
       showToast("Sección eliminada");
     }
 
-    function addNewSection() {
+    function addNewSection(afterIndex = null) {
+      const base = Number.isInteger(afterIndex) ? appState.sections[afterIndex] : null;
+      // Insertar inmediatamente después de la sección elegida, conservando su nivel.
+      const insertAt = Number.isInteger(afterIndex) ? afterIndex + 1 : appState.sections.length;
       const nextNum = appState.sections.length + 1;
-      appState.sections.push({
-        id: "sec-" + Date.now(),
+      appState.sections.splice(insertAt, 0, {
+        id: "sec-" + Date.now() + "-" + Math.random().toString(16).slice(2,6),
         title: `${nextNum}. Nueva Sección de Proceso`,
-        level: 0,
+        level: base ? Math.max(0, Number(base.level) || 0) : 0,
         iconVisible: true,
+        bodyVisible: true,
         svgIcon: "",
         content: "<p>Describe aquí los pasos clave, responsables o criterios de esta sección.</p>",
         isOpen: true,
@@ -1975,6 +2085,26 @@
     /* ==========================================================================
        RENDERIZADO DE ENCABEZADO Y SECCIONES EN EL VISOR
        ========================================================================== */
+    function createElementPalette(parent, initialColor, onColor, label="Cambiar color") {
+      const wrap = document.createElement("span");
+      wrap.className = "element-palette-wrap";
+      const trigger = document.createElement("button");
+      trigger.type = "button"; trigger.className = "mini-icon-btn"; trigger.title = label;
+      trigger.setAttribute("aria-label", label); trigger.innerHTML = lucide("palette", 13);
+      const pop = document.createElement("span"); pop.className = "element-palette-popover";
+      pop.hidden = true;
+      const color = document.createElement("input"); color.type="color"; color.value=normalizeHex(initialColor || "#000000"); color.title="Selector de color";
+      const hex = document.createElement("input"); hex.type="text"; hex.maxLength=7; hex.value=color.value;
+      const close = document.createElement("button"); close.type="button"; close.className="drawer-close-btn"; close.title="Cerrar"; close.innerHTML=lucide("x",12);
+      const apply = (v) => { const normalized=normalizeHex(v); color.value=normalized; hex.value=normalized; onColor(normalized); };
+      color.addEventListener("input",()=>apply(color.value));
+      hex.addEventListener("change",()=>{let v=hex.value.trim(); if(!v.startsWith("#"))v="#"+v; if(/^#[0-9a-fA-F]{6}$/.test(v))apply(v); else hex.value=color.value;});
+      trigger.onclick=(e)=>{e.stopPropagation(); pop.hidden=!pop.hidden;};
+      close.onclick=(e)=>{e.stopPropagation();pop.hidden=true;};
+      pop.append(color,hex,close); wrap.append(trigger,pop); parent.appendChild(wrap);
+      return wrap;
+    }
+
     function renderPreviewHeader() {
       const titleEl = document.getElementById("previewTitle");
       const subtitleEl = document.getElementById("previewSubtitle");
@@ -1983,6 +2113,7 @@
       const disclaimerEl = document.getElementById("previewDisclaimer");
       const searchInput = document.getElementById("previewSearchInput");
       const eyeBtn = document.getElementById("logoEyeBtn");
+      logoContainer.style.color = appState.logoColor || "";
 
       const ht = appState.headerTypography || DEFAULT_STATE.headerTypography;
 
@@ -2003,6 +2134,7 @@
       searchInput.style.fontFamily = `"${ht.search.fontFamily}", sans-serif`;
       searchInput.style.fontSize = `${ht.search.size}px`;
 
+      logoContainer.style.color = appState.logoColor || "";
       const hasLogo = appState.logoType !== "none" && Boolean(appState.logoData);
       const showLogoGraphic = hasLogo && appState.logoVisible !== false;
       const hasDisclaimer = Boolean(appState.disclaimer && appState.disclaimer.trim());
@@ -2082,6 +2214,18 @@
       return walk(root).replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
     }
 
+    function getSectionHierarchyNumbers() {
+      const counters = [];
+      const result = [];
+      appState.sections.forEach((section, index) => {
+        const level = Math.max(0, Number(section.level) || 0);
+        counters.length = level + 1;
+        counters[level] = (counters[level] || 0) + 1;
+        result[index] = counters.slice(0, level + 1).join(".");
+      });
+      return result;
+    }
+
     function renderPreviewAccordions() {
       const container = document.getElementById("previewAccordionsList");
       const statusText = document.getElementById("searchStatusText");
@@ -2114,14 +2258,16 @@
           btnLeft.type = "button";
           btnLeft.className = "indent-arrow-btn";
           btnLeft.title = "Disminuir indentación";
-          btnLeft.textContent = "←";
+          btnLeft.disabled = level <= 0;
+          btnLeft.innerHTML = lucide("arrow-left",13);
           btnLeft.onclick = () => indentSectionLeft(idx);
 
           const btnRight = document.createElement("button");
           btnRight.type = "button";
           btnRight.className = "indent-arrow-btn";
           btnRight.title = "Indentar dentro de sección padre";
-          btnRight.textContent = "→";
+          btnRight.disabled = !canIndentSectionRight(idx);
+          btnRight.innerHTML = lucide("arrow-right",13);
           btnRight.onclick = () => indentSectionRight(idx);
 
           indentBox.appendChild(btnLeft);
@@ -2135,6 +2281,14 @@
         // Franja superior derecha con botones de texto pequeños
         const topCopyStrip = document.createElement("div");
         topCopyStrip.className = "accordion-top-copy-strip";
+
+        if (isEdit) {
+          const hierarchyNumber = getSectionHierarchyNumbers()[idx];
+          const numberTag = document.createElement("span");
+          numberTag.className = "section-hierarchy-number";
+          numberTag.textContent = hierarchyNumber || "";
+          topCopyStrip.appendChild(numberTag);
+        }
 
         const copyPlainBtn = document.createElement("button");
         copyPlainBtn.type = "button";
@@ -2173,11 +2327,13 @@
             const svgSpan = document.createElement("span");
             svgSpan.className = "accordion-custom-svg";
             svgSpan.setAttribute("aria-hidden", "true");
+            svgSpan.style.color = sec.iconColor || "";
             svgSpan.innerHTML = sec.svgIcon.trim();
             iconCluster.appendChild(svgSpan);
           } else {
             const dot = document.createElement("span");
             dot.className = "accordion-step-dot";
+            if (sec.iconColor) dot.style.backgroundColor = sec.iconColor;
             iconCluster.appendChild(dot);
           }
         }
@@ -2210,6 +2366,12 @@
             saveStateToStorage();
           };
 
+          createElementPalette(iconTools, sec.iconColor || "#000000", (hex) => {
+            appState.sections[idx].iconColor = hex;
+            const visual = iconCluster.querySelector(".accordion-custom-svg, .accordion-step-dot");
+            if (visual) { if (visual.classList.contains("accordion-step-dot")) visual.style.backgroundColor = hex; else visual.style.color = hex; }
+            saveStateToStorage();
+          }, "Color del ícono");
           iconTools.appendChild(pencilBtn);
           iconTools.appendChild(eyeBtn);
           iconCluster.appendChild(iconTools);
@@ -2234,6 +2396,14 @@
         leftCluster.appendChild(iconCluster);
         leftCluster.appendChild(titleEl);
 
+        const bodyEyeBtn = document.createElement("button");
+        bodyEyeBtn.type = "button";
+        bodyEyeBtn.className = "mini-icon-btn body-visibility-btn edit-only-control";
+        bodyEyeBtn.title = sec.bodyVisible === false ? "Mostrar cuerpo" : "Ocultar cuerpo";
+        bodyEyeBtn.innerHTML = lucide(sec.bodyVisible === false ? "eye-off" : "eye", 13);
+        bodyEyeBtn.style.display = isEdit ? "inline-flex" : "none";
+        bodyEyeBtn.onclick = (e) => { e.stopPropagation(); appState.sections[idx].bodyVisible = sec.bodyVisible === false; renderPreviewAccordions(); saveStateToStorage(); };
+
         const chevronBtn = document.createElement("button");
         chevronBtn.type = "button";
         chevronBtn.className = "accordion-toggle-btn";
@@ -2249,6 +2419,13 @@
         };
 
         headerRow.appendChild(leftCluster);
+        if (isEdit) {
+          const headerPaletteMount = document.createElement("span");
+          headerPaletteMount.className = "edit-only-control";
+          createElementPalette(headerPaletteMount, appState.colors?.accordionHeaderBg || "#E3E3E3", (hex) => updateSingleColor("accordionHeaderBg", "--color-accordion-header-bg", hex), "Color de la cabecera");
+          headerRow.appendChild(headerPaletteMount);
+        }
+        if (isEdit) headerRow.appendChild(bodyEyeBtn);
         headerRow.appendChild(chevronBtn);
 
         item.appendChild(topCopyStrip);
@@ -2266,13 +2443,28 @@
             saveStateToStorage();
           });
           ta.addEventListener("change", () => renderPreviewAccordions());
-          svgDrawer.appendChild(ta);
+          const drawerHead = document.createElement("div");
+          drawerHead.className = "drawer-heading";
+          drawerHead.innerHTML = `<strong>Editar SVG del ícono</strong><button type="button" class="drawer-close-btn" title="Cerrar" aria-label="Cerrar">${lucide("x",16)}</button>`;
+          drawerHead.querySelector("button").onclick = () => { openSectionSvgDrawers.delete(sec.id); renderPreviewAccordions(); };
+          const drawerActions = document.createElement("div");
+          drawerActions.className = "drawer-actions";
+          const copySvgBtn = document.createElement("button"); copySvgBtn.type="button"; copySvgBtn.className="btn-sm"; copySvgBtn.innerHTML=`${lucide("copy",13)} Copiar SVG`;
+          copySvgBtn.onclick=()=>copyTextValue(ta.value.trim(),"SVG copiado");
+          const clearSvgBtn = document.createElement("button"); clearSvgBtn.type="button"; clearSvgBtn.className="btn-sm"; clearSvgBtn.innerHTML=`${lucide("trash-2",13)} Borrar contenido`;
+          clearSvgBtn.onclick=()=>{ta.value=""; appState.sections[idx].svgIcon=""; renderPreviewAccordions(); saveStateToStorage();};
+          const restoreSvgBtn = document.createElement("button"); restoreSvgBtn.type="button"; restoreSvgBtn.className="btn-sm"; restoreSvgBtn.innerHTML=`${lucide("rotate-ccw",13)} Ícono por defecto`;
+          restoreSvgBtn.onclick=()=>{ta.value=DEFAULT_SVG_LOGO; appState.sections[idx].svgIcon=DEFAULT_SVG_LOGO; renderPreviewAccordions(); saveStateToStorage();};
+          drawerActions.append(copySvgBtn,clearSvgBtn,restoreSvgBtn);
+          const moreIcons = document.createElement("a"); moreIcons.href="https://lucide.dev/icons/"; moreIcons.target="_blank"; moreIcons.rel="noopener noreferrer"; moreIcons.className="drawer-more-icons"; moreIcons.textContent="Más íconos";
+          svgDrawer.append(drawerHead,ta,drawerActions,moreIcons);
           item.appendChild(svgDrawer);
         }
 
         // Panel de contenido desplegable
         const panel = document.createElement("div");
         panel.className = "accordion-panel";
+        if (sec.bodyVisible === false) panel.style.display = "none";
         panel.style.fontFamily = `"${String(st.fontFamily || "CIBFont Sans").replace(/"/g, "")}", sans-serif`;
         panel.style.fontSize = `${Number(st.contentSize) || 14.5}px`;
 
@@ -2294,6 +2486,9 @@
         if (isEdit) {
           const bodyToolbar = document.createElement("div");
           bodyToolbar.className = "section-body-toolbar";
+          const bodyPaletteMount = document.createElement("span");
+          createElementPalette(bodyPaletteMount, appState.colors?.accordionBodyBg || "#F0F0F0", (hex) => updateSingleColor("accordionBodyBg", "--color-accordion-body-bg", hex), "Color del cuerpo");
+          bodyToolbar.appendChild(bodyPaletteMount);
 
           const fmtActions = [
             { cmd: "bold", label: "N", style: "font-weight:800;" },
@@ -2393,7 +2588,7 @@
           btnDel.type = "button";
           btnDel.className = "outer-action-btn delete";
           btnDel.title = "Eliminar sección";
-          btnDel.textContent = "✕";
+          btnDel.innerHTML = lucide("trash-2",13);
           btnDel.onclick = () => deleteSectionSafe(idx);
 
           rightControls.appendChild(btnUp);
@@ -2403,6 +2598,16 @@
         }
 
         container.appendChild(outerRow);
+        if (isEdit) {
+          const addChildBtn = document.createElement("button");
+          addChildBtn.type = "button";
+          addChildBtn.className = "add-section-inline-btn";
+          addChildBtn.style.marginLeft = `${level * 24 + 32}px`;
+          addChildBtn.innerHTML = `${lucide("plus",13)} Agregar sección`;
+          addChildBtn.title = "Agregar sección debajo, con el mismo nivel de indentación";
+          addChildBtn.onclick = () => addNewSection(idx);
+          container.appendChild(addChildBtn);
+        }
       });
 
       if (visibleCount === 0) {
@@ -2507,9 +2712,9 @@
       let logoMarkup = "";
       if (showLogoGraphic) {
         if (appState.logoType === "svg") {
-          logoMarkup = `<div class="doc-logo-wrapper" style="width:${appState.logoSize || 36}px">${appState.logoData}</div>`;
+          logoMarkup = `<div class="doc-logo-wrapper" style="width:${appState.logoSize || 36}px;color:${escapeHTML(appState.logoColor || "inherit")}">${appState.logoData}</div>`;
         } else {
-          logoMarkup = `<div class="doc-logo-wrapper"><img src="${escapeHTML(appState.logoData)}" alt="Logo" style="width:${appState.logoSize || 36}px" /></div>`;
+          logoMarkup = `<div class="doc-logo-wrapper" style="color:${escapeHTML(appState.logoColor || "inherit")}"><img src="${escapeHTML(appState.logoData)}" alt="Logo" style="width:${appState.logoSize || 36}px" /></div>`;
         }
       }
 
@@ -2526,6 +2731,8 @@
           level: Math.max(0, Number(s.level) || 0),
           svgIcon: s.svgIcon || "",
           iconVisible: s.iconVisible !== false,
+          iconColor: s.iconColor || "",
+          bodyVisible: s.bodyVisible !== false,
           content: s.content,
           isOpen: Boolean(s.isOpen)
         }))
@@ -2725,7 +2932,7 @@
         btn.style.fontFamily = '"' + SEC_FONT + '", Arial, sans-serif';
         btn.style.fontSize = SEC_TITLE_SZ + "px";
         btn.setAttribute("aria-expanded", open ? "true" : "false");
-        const iconLead = (sec.iconVisible === false) ? "" : ((sec.svgIcon && sec.svgIcon.trim()) ? '<span class="accordion-custom-svg" aria-hidden="true">' + sec.svgIcon.trim() + '</span>' : '<span class="accordion-step-dot"></span>');
+        const iconLead = (sec.iconVisible === false) ? "" : ((sec.svgIcon && sec.svgIcon.trim()) ? '<span class="accordion-custom-svg" aria-hidden="true" style="color:' + esc(sec.iconColor || "") + '">' + sec.svgIcon.trim() + '</span>' : '<span class="accordion-step-dot" style="background-color:' + esc(sec.iconColor || "var(--color-accent)") + '"></span>');
         btn.innerHTML = '<span class="accordion-title-wrap">' + iconLead + '<span>' + highlightText(sec.title || "", rawQ) + '</span></span><span class="accordion-chevron" aria-hidden="true">⌄</span>';
         btn.addEventListener("click", () => {
           const next = !art.classList.contains("open");
@@ -2736,6 +2943,7 @@
 
         const panel = document.createElement("div");
         panel.className = "accordion-panel";
+        if (sec.bodyVisible === false) panel.style.display = "none";
         panel.style.fontFamily = '"' + SEC_FONT + '", Arial, sans-serif';
         panel.style.fontSize = SEC_BODY_SZ + "px";
         panel.innerHTML = highlightHtml(sec.content || "", rawQ);
