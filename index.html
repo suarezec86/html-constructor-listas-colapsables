@@ -584,6 +584,8 @@
       justify-content: center;
       cursor: pointer;
       padding: 0;
+      line-height: 1;
+      flex-shrink: 0;
       transition: all 0.14s ease;
     }
 
@@ -778,10 +780,55 @@
     .numerals-switch-control:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
     .section-hierarchy-number.numerals-hidden { visibility:hidden; }
     #previewAccordionsList.module-svgs-hidden .accordion-icon-cluster { display:none !important; }
-    .textarea-eraser-wrap.is-contenteditable { flex:1 1 0%; min-width:0; max-width:100%; }
-    .textarea-eraser-wrap.is-contenteditable [contenteditable="true"] { padding-right:30px; box-sizing:border-box; min-height:28px; display:flex; align-items:center; }
-    .textarea-eraser-wrap.is-contenteditable .textarea-eraser-btn { top:50%; transform:translateY(-50%); width:22px; height:22px; padding:3px; right:4px; }
-    .textarea-eraser-wrap.is-contenteditable .textarea-eraser-btn svg { width:13px; height:13px; }
+    .textarea-eraser-wrap.is-contenteditable {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1 1 0%;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .textarea-eraser-wrap.is-contenteditable > :first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .textarea-eraser-wrap.is-contenteditable [contenteditable="true"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding-right: 30px;
+      box-sizing: border-box;
+      min-height: 28px;
+    }
+    .textarea-eraser-wrap.is-contenteditable table,
+    .textarea-eraser-wrap.is-contenteditable tbody,
+    .textarea-eraser-wrap.is-contenteditable tr,
+    .textarea-eraser-wrap.is-contenteditable td,
+    .textarea-eraser-wrap.is-contenteditable th {
+      max-width: 100%;
+      box-sizing: border-box;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .textarea-eraser-wrap.is-contenteditable table {
+      width: 100% !important;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    .textarea-eraser-wrap.is-contenteditable ol,
+    .textarea-eraser-wrap.is-contenteditable ul {
+      display: block;
+      list-style-position: outside;
+      padding-left: 24px;
+      margin: 8px 0;
+    }
+    .textarea-eraser-wrap.is-contenteditable ol { list-style-type: decimal; }
+    .textarea-eraser-wrap.is-contenteditable ul { list-style-type: disc; }
+    .textarea-eraser-wrap.is-contenteditable li { display: list-item; margin-bottom: 6px; }
+    .textarea-eraser-wrap.is-contenteditable .textarea-eraser-btn { top: 8px; transform: none; width: 22px; height: 22px; padding: 3px; right: 4px; }
+    .textarea-eraser-wrap.is-contenteditable .textarea-eraser-btn svg { width: 13px; height: 13px; }
     .textarea-eraser-wrap input[type="text"], .textarea-eraser-wrap input:not([type]) { display:block; flex:1 1 auto; width:100%; max-width:100%; min-width:0; box-sizing:border-box; padding-right:36px; }
 
     .text-link-btn {
@@ -1023,15 +1070,46 @@
       font-family: Arial, sans-serif;
     }
 
+    .section-body-toolbar .element-palette-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+    }
+
+    .section-body-toolbar .element-palette-wrap > .mini-icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid #686B72;
+      background: #D1D5DB;
+      color: #111827;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .section-body-toolbar .element-palette-wrap > .mini-icon-btn svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
     .body-fmt-btn {
       background: #494B50;
       color: #FFFFFF;
       border: 1px solid #686B72;
       border-radius: 5px;
-      padding: 3px 7px;
+      height: 26px;
+      padding: 0 7px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
     .body-fmt-btn:hover { background: #666970; }
 
@@ -1049,14 +1127,20 @@
     .section-body-raw-html {
       width: 100%;
       min-height: 100px;
-      background: #2E3034;
-      color: #F9FAFB;
-      border: 1px solid #686B72;
+      background: #FFFFFF;
+      color: #111827;
+      border: 1px solid #CBD5E1;
       border-radius: 6px;
       padding: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       margin-bottom: 6px;
+    }
+
+    .app-dark-theme .section-body-raw-html {
+      background: #2E3034;
+      color: #F9FAFB;
+      border-color: #686B72;
     }
 
     /* Controles externos a la derecha del recuadro */
@@ -1098,8 +1182,10 @@
 
     .accordion-panel p { margin-bottom: 10px; }
     .accordion-panel p:last-child { margin-bottom: 0; }
-    .accordion-panel ul, .accordion-panel ol { padding-left: 22px; margin: 8px 0; }
-    .accordion-panel li { margin-bottom: 4px; }
+    .accordion-panel ul, .accordion-panel ol { display: block; list-style-position: outside; padding-left: 22px; margin: 8px 0; }
+    .accordion-panel ol { list-style-type: decimal; }
+    .accordion-panel ul { list-style-type: disc; }
+    .accordion-panel li { display: list-item; margin-bottom: 4px; }
 
     mark.search-highlight {
       background-color: var(--color-highlight-bg);
@@ -1259,9 +1345,6 @@
 <body>
 
   <div class="app-shell">
-    <!-- ======================================================================
-         ZONA DERECHA: VISTA PREVIA Y EDICIÓN EN VIVO
-         ====================================================================== -->
     <main class="preview-pane" id="previewPane">
       <div class="preview-container">
         <!-- Barra fija: buscador a la izquierda y acciones a la derecha -->
@@ -1357,7 +1440,6 @@
 
         <!-- 5. Menús Colapsables -->
         <section class="accordions-list" id="previewAccordionsList" aria-label="Secciones del proceso"></section>
-
       </div>
     </main>
   </div>
@@ -1397,9 +1479,6 @@
       root.querySelectorAll(".lucide-icon[data-icon]").forEach(el => { el.innerHTML = lucide(el.dataset.icon, 16); });
     }
 
-    /* ==========================================================================
-       ESTADO INICIAL Y CONFIGURACIÓN POR DEFECTO (PLANTILLA JSON)
-       ========================================================================== */
     const STORAGE_KEY = "web_constructora_procesos_v3";
     const FONT_FAMILIES = [
       "Arial", "Calibri", "CIBFont Sans Book", "CIBFont Sans",
@@ -1486,9 +1565,9 @@
       sections: [
         {
           id: "sec-1",
-          title: "Titulo",
-          content: "Cuerpo",
-          isOpen: false,
+          title: "Outlook - Resumir mis correos del día",
+          content: "<p>Actúa como mi asistente de productividad. Resume los correos que he recibido hoy y organiza la información en estas categorías:</p><ol><li><b>Urgentes:</b> requieren atención inmediata.</li><li><b>Pendientes:</b> necesitan una respuesta o acción de mi parte.</li><li><b>Informativos:</b> solo requieren lectura.</li><li><b>Reuniones:</b> invitaciones o cambios de agenda.</li></ol><p>Para cada correo relevante, indica el remitente, el asunto y la acción recomendada. No inventes información. Si no tienes acceso a mis correos, indícame cómo puedo proporcionártelos.</p>",
+          isOpen: true,
           level: 0,
           iconVisible: true,
           svgIcon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot-message-square preview-icon\"><path d=\"M12 6V2H8\"/><path d=\"M15 11v2\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z\"/><path d=\"M9 11v2\"/></svg>",
@@ -1518,6 +1597,10 @@
     let activeFontPopoverKey = null;
     let showHierarchyNumbers = true;
     let showModuleSvgs = true;
+    let logoDrawerOpen = false;
+    let placeholderDrawerOpen = false;
+    const openSectionSvgDrawers = new Set();
+    const rawHtmlSections = new Set();
 
     function toggleModuleSvgs() { setModuleSvgs(!showModuleSvgs); }
     function setModuleSvgs(show) {
@@ -1548,10 +1631,6 @@
         trigger.setAttribute("aria-label", `Numerales: ${showHierarchyNumbers ? "visibles" : "ocultos"}`);
       }
     }
-    let logoDrawerOpen = false;
-    let placeholderDrawerOpen = false;
-    const openSectionSvgDrawers = new Set();
-    const rawHtmlSections = new Set();
 
     function normalizeSection(section) {
       return {
@@ -1698,9 +1777,6 @@
       saveStateToStorage();
     }
 
-    /* ==========================================================================
-       EDICIÓN EN SITIO DE ENCABEZADO, LOGO, FUENTES Y BUSCADOR
-       ========================================================================== */
     function bindHeaderDirectEditing() {
       const titleEl = document.getElementById("previewTitle");
       const subtitleEl = document.getElementById("previewSubtitle");
@@ -1945,9 +2021,6 @@
       await copyTextValue(svgText, "Código SVG del logo copiado");
     }
 
-    /* ==========================================================================
-       COLORES HEX
-       ========================================================================== */
     function renderColorsControls() {
       const container = document.getElementById("colorsControlContainer");
       if (!container) return;
@@ -2026,14 +2099,6 @@
       });
     }
 
-    function resetDefaultColors() {
-      appState.colors = { ...DEFAULT_COLORS };
-      applyAllColorsToCSS();
-      renderColorsControls();
-      saveStateToStorage();
-      showToast("Paleta de colores HEX restaurada");
-    }
-
     function normalizeHex(hex) {
       if (!hex || typeof hex !== "string") return "#000000";
       let clean = hex.trim();
@@ -2044,9 +2109,6 @@
       return /^#[0-9A-Fa-f]{6}$/.test(clean) ? clean.toUpperCase() : "#000000";
     }
 
-    /* ==========================================================================
-       JERARQUÍA, MOVIMIENTO EN BLOQUE Y BORRADO SEGURO DE SECCIONES
-       ========================================================================== */
     function getSubtreeEndIndex(startIndex) {
       const baseLevel = Math.max(0, Number(appState.sections[startIndex]?.level) || 0);
       let end = startIndex;
@@ -2169,9 +2231,6 @@
       showToast("Sección agregada");
     }
 
-    /* ==========================================================================
-       RENDERIZADO DE ENCABEZADO Y SECCIONES EN EL VISOR
-       ========================================================================== */
     function createElementPalette(parent, initialColor, onColor, label="Cambiar color") {
       const wrap = document.createElement("span");
       wrap.className = "element-palette-wrap";
@@ -2393,7 +2452,6 @@
         const item = document.createElement("article");
         item.className = "accordion-item" + (shouldOpen ? " open" : "");
 
-        // Franja superior derecha con botones de texto pequeños
         const topCopyStrip = document.createElement("div");
         topCopyStrip.className = "accordion-top-copy-strip";
 
@@ -2427,7 +2485,6 @@
         topCopyStrip.appendChild(copyPlainBtn);
         topCopyStrip.appendChild(copyHtmlBtn);
 
-        // Cabecera principal con ícono/viñeta, título editable y flecha de despliegue
         const headerRow = document.createElement("div");
         headerRow.className = "accordion-header-row";
 
@@ -2552,7 +2609,6 @@
         item.appendChild(topCopyStrip);
         item.appendChild(headerRow);
 
-        // Drawer desplegable para pegar SVG del ícono
         if (isEdit && openSectionSvgDrawers.has(sec.id)) {
           const svgDrawer = document.createElement("div");
           svgDrawer.className = "section-svg-drawer open";
@@ -2587,7 +2643,6 @@
           item.appendChild(svgDrawer);
         }
 
-        // Panel de contenido desplegable
         const panel = document.createElement("div");
         panel.className = "accordion-panel";
         if (sec.bodyVisible === false) panel.style.display = "none";
@@ -2714,7 +2769,6 @@
         item.appendChild(panel);
         outerRow.appendChild(item);
 
-        // Controles externos verticales a la derecha: subir, bajar, eliminar
         if (isEdit) {
           const rightControls = document.createElement("div");
           rightControls.className = "section-outer-right-controls";
@@ -2778,9 +2832,6 @@
       }
     }
 
-    /* ==========================================================================
-       BUSCADOR Y RESALTADO
-       ========================================================================== */
     function bindSearchInput() {
       const searchInput = document.getElementById("previewSearchInput");
       const clearBtn = document.getElementById("searchClearBtn");
@@ -2850,9 +2901,6 @@
       return container.innerHTML;
     }
 
-    /* ==========================================================================
-       EXPORTACIÓN HTML LIMPIO (SIN MODO EDICIÓN), PDF Y JSON
-       ========================================================================== */
     function exportFinalHTML() {
       const c = { ...DEFAULT_COLORS, ...(appState.colors || {}) };
       const hasLogo = appState.logoType !== "none" && Boolean(appState.logoData);
@@ -2985,7 +3033,10 @@
     .accordion-item.open .accordion-panel { display: block; }
     .accordion-panel p { margin-bottom: 10px; }
     .accordion-panel p:last-child { margin-bottom: 0; }
-    .accordion-panel ul, .accordion-panel ol { padding-left: 22px; margin: 8px 0; }
+    .accordion-panel ul, .accordion-panel ol { display: block; list-style-position: outside; padding-left: 22px; margin: 8px 0; }
+    .accordion-panel ol { list-style-type: decimal; }
+    .accordion-panel ul { list-style-type: disc; }
+    .accordion-panel li { display: list-item; margin-bottom: 4px; }
     mark.search-highlight { background-color: var(--color-highlight-bg); color: var(--color-highlight-text); padding: 1px 3px; border-radius: 4px; }
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
