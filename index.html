@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Constructor de Listas Colapsables</title>
+  <title>Constructor de listas colapsables</title>
   <style>
     /* ==========================================================================
        VARIABLES CSS DINÁMICAS (CONTROLADAS POR EL PANEL DE COLORES HEX)
@@ -32,7 +32,6 @@
       /* Variables del Panel de Control Lateral (Dark por defecto: #494B50) */
       --panel-bg: #494B50;
       --panel-header-bg: #36383C;
-      --panel-tabs-bg: #3E4045;
       --panel-surface: #585B61;
       --panel-surface-hover: #666970;
       --panel-border: #686B72;
@@ -41,7 +40,6 @@
       --panel-accent: #FFC300;
       --panel-accent-text: #000000;
       --panel-danger: #EF4444;
-      --panel-success: #10B981;
       --panel-input-bg: #3B3D42;
       --panel-code-bg: #2E3034;
     }
@@ -49,7 +47,6 @@
     .control-sidebar.light-theme {
       --panel-bg: #F4F5F7;
       --panel-header-bg: #E5E7EB;
-      --panel-tabs-bg: #ECEEF2;
       --panel-surface: #FFFFFF;
       --panel-surface-hover: #F3F4F6;
       --panel-border: #D1D5DB;
@@ -88,8 +85,8 @@
     /* Panel de Control Izquierdo */
     .control-sidebar {
       font-family: Arial, sans-serif;
-      width: 440px;
-      min-width: 340px;
+      width: 390px;
+      min-width: 320px;
       max-width: 100vw;
       background-color: var(--panel-bg);
       color: var(--panel-text);
@@ -109,13 +106,13 @@
     }
 
     .sidebar-header {
-      padding: 14px 18px;
+      padding: 14px 16px;
       background-color: var(--panel-header-bg);
       border-bottom: 1px solid var(--panel-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .sidebar-brand {
@@ -126,8 +123,8 @@
     }
 
     .sidebar-brand-icon {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       background: var(--panel-accent);
       display: flex;
@@ -138,7 +135,7 @@
     }
 
     .sidebar-title-group h2 {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: -0.01em;
       color: var(--panel-text);
@@ -152,442 +149,57 @@
       flex-shrink: 0;
     }
 
-    /* Pestañas de navegación del panel */
-    .sidebar-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background-color: var(--panel-tabs-bg);
-      padding: 6px;
-      gap: 6px;
-      border-bottom: 1px solid var(--panel-border);
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--panel-muted);
-      padding: 9px 8px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.18s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--panel-text);
-      background-color: rgba(255, 255, 255, 0.08);
-    }
-
-    .tab-btn.active {
-      background-color: var(--panel-surface);
-      color: var(--panel-text);
-      border-color: var(--panel-border);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    }
-
-    /* Contenido desplazable del panel */
     .sidebar-body {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 20px 28px;
+      padding: 16px 18px 28px;
       scrollbar-width: thin;
       scrollbar-color: #7A7E87 var(--panel-bg);
     }
 
-    .sidebar-body::-webkit-scrollbar {
-      width: 6px;
-    }
-    .sidebar-body::-webkit-scrollbar-track {
-      background: var(--panel-bg);
-    }
-    .sidebar-body::-webkit-scrollbar-thumb {
-      background-color: #7A7E87;
-      border-radius: 6px;
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .tab-panel.active {
-      display: flex;
-    }
-
-    /* Formularios e Inputs del Panel */
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--panel-text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .form-hint {
-      font-size: 11px;
-      color: var(--panel-muted);
-      font-weight: 400;
-    }
-
-    .editor-input, .editor-textarea {
-      width: 100%;
-      background-color: var(--panel-surface);
-      border: 1px solid var(--panel-border);
-      color: var(--panel-text);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-family: inherit;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .editor-input:focus, .editor-textarea:focus {
-      outline: none;
-      border-color: var(--panel-accent);
-      box-shadow: 0 0 0 3px rgba(255, 195, 0, 0.22);
-    }
-
-    .editor-textarea {
-      resize: vertical;
-      min-height: 76px;
-      line-height: 1.45;
-    }
-
-    .icons-link-below {
-      font-size: 12px;
-      margin-top: 2px;
-    }
-
-    .icons-link-below a {
-      color: var(--panel-accent);
-      font-weight: 600;
-      text-decoration: underline;
-    }
-
-    .control-sidebar.light-theme .icons-link-below a {
-      color: #1d4ed8;
-    }
-
-    /* Control de Logo */
-    .logo-upload-box {
-      background-color: var(--panel-surface);
-      border: 1px dashed var(--panel-border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .logo-actions-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .logo-actions-left,
-    .logo-actions-right {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .sidebar-body::-webkit-scrollbar { width: 6px; }
+    .sidebar-body::-webkit-scrollbar-track { background: var(--panel-bg); }
+    .sidebar-body::-webkit-scrollbar-thumb { background-color: #7A7E87; border-radius: 6px; }
 
     .btn-sm {
       background-color: var(--panel-input-bg);
       color: var(--panel-text);
       border: 1px solid var(--panel-border);
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.15s ease;
     }
 
-    .btn-sm:hover {
-      background-color: var(--panel-surface-hover);
-    }
+    .btn-sm:hover { background-color: var(--panel-surface-hover); }
 
     .btn-sm.danger {
       background-color: rgba(239, 68, 68, 0.2);
       border-color: rgba(239, 68, 68, 0.55);
       color: #fecaca;
     }
-
     .control-sidebar.light-theme .btn-sm.danger {
       background-color: rgba(239, 68, 68, 0.12);
       color: #991b1b;
     }
 
-    .btn-sm.danger:hover {
-      background-color: rgba(239, 68, 68, 0.35);
-    }
-
-    /* ==========================================================================
-       TARJETAS DE SECCIONES COLAPSABLES EN EL PANEL DE CONTROL
-       ========================================================================== */
-    .section-editor-card {
-      background-color: var(--panel-surface);
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-    }
-
-    .section-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--panel-border);
-    }
-
-    .section-badge {
+    .form-hint {
       font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--panel-accent);
-      background-color: rgba(0, 0, 0, 0.22);
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .control-sidebar.light-theme .section-badge {
-      color: #1d4ed8;
-      background-color: rgba(37, 99, 235, 0.1);
-    }
-
-    .section-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .icon-action-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid var(--panel-border);
-      background-color: var(--panel-input-bg);
-      color: var(--panel-text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .icon-action-btn:hover:not(:disabled) {
-      background-color: var(--panel-surface-hover);
-    }
-
-    .icon-action-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .icon-action-btn.delete:hover:not(:disabled) {
-      background-color: #dc2626;
-      border-color: #ef4444;
-      color: #ffffff;
-    }
-
-    .section-icon-toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .section-typography-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .section-typography-grid .form-group { min-width: 0; }
-    .section-typography-grid .editor-input { min-width: 0; }
-
-    /* Barra de herramientas de formato de texto (Negrita, Cursiva, etc.) */
-    .rich-editor-wrapper {
-      border: 1px solid var(--panel-border);
-      border-radius: 8px;
-      overflow: hidden;
-      background-color: var(--panel-input-bg);
-    }
-
-    .rich-toolbar {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 6px 8px;
-      background-color: var(--panel-header-bg);
-      border-bottom: 1px solid var(--panel-border);
-    }
-
-    .format-btn {
-      min-width: 28px;
-      height: 26px;
-      padding: 0 7px;
-      border-radius: 5px;
-      border: 1px solid transparent;
-      background-color: transparent;
-      color: var(--panel-text);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.12s ease;
-    }
-
-    .format-btn:hover:not(:disabled) {
-      background-color: var(--panel-surface-hover);
-    }
-
-    .format-btn:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
-
-    .format-btn.active {
-      background-color: var(--panel-accent);
-      color: var(--panel-accent-text);
-    }
-
-    .toolbar-divider {
-      width: 1px;
-      height: 16px;
-      background-color: var(--panel-border);
-      margin: 0 3px;
-    }
-
-    .html-source-btn {
-      margin-left: auto;
-      min-width: 28px;
-      height: 26px;
-      padding: 0 7px;
-      border-radius: 5px;
-      border: 1px solid var(--panel-border);
-      background-color: var(--panel-surface);
-      color: var(--panel-text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.12s ease;
-    }
-
-    .html-source-btn:hover {
-      background-color: var(--panel-surface-hover);
-    }
-
-    .html-source-btn.active {
-      background-color: var(--panel-accent);
-      border-color: var(--panel-accent);
-      color: var(--panel-accent-text);
-    }
-
-    .html-source-btn svg {
-      width: 15px;
-      height: 15px;
-      display: block;
-    }
-
-    .rich-editable-area {
-      min-height: 100px;
-      max-height: 240px;
-      overflow-y: auto;
-      padding: 10px 12px;
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--panel-text);
-      outline: none;
-    }
-
-    .rich-raw-html-area {
-      width: 100%;
-      min-height: 130px;
-      max-height: 260px;
-      resize: vertical;
-      border: none;
-      outline: none;
-      padding: 10px 12px;
-      background-color: var(--panel-code-bg);
-      color: var(--panel-text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .rich-editable-area:empty:before {
-      content: attr(data-placeholder);
       color: var(--panel-muted);
-      pointer-events: none;
     }
 
-    .rich-editable-area ul, .rich-editable-area ol {
-      padding-left: 20px;
-      margin: 6px 0;
-    }
-
-    .btn-add-section {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px dashed var(--panel-accent);
-      background-color: rgba(255, 195, 0, 0.12);
-      color: var(--panel-text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.18s ease;
-    }
-
-    .btn-add-section:hover {
-      background-color: rgba(255, 195, 0, 0.24);
-      border-style: solid;
-    }
-
-    /* ==========================================================================
-       CONTROLES DE COLORES HEX
-       ========================================================================== */
     .color-group-title {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--panel-muted);
-      margin-top: 6px;
+      margin-top: 8px;
       padding-bottom: 4px;
       border-bottom: 1px solid var(--panel-border);
     }
@@ -599,7 +211,7 @@
       gap: 10px;
       background-color: var(--panel-surface);
       border: 1px solid var(--panel-border);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 8px;
     }
 
@@ -616,85 +228,35 @@
     }
 
     .color-picker-native {
-      width: 30px;
-      height: 28px;
+      width: 28px;
+      height: 26px;
       border: none;
       border-radius: 6px;
       background: transparent;
       cursor: pointer;
       padding: 0;
     }
-
-    .color-picker-native::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
+    .color-picker-native::-webkit-color-swatch-wrapper { padding: 0; }
     .color-picker-native::-webkit-color-swatch {
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 6px;
     }
 
     .hex-text-input {
-      width: 82px;
+      width: 80px;
       background-color: var(--panel-input-bg);
       border: 1px solid var(--panel-border);
       color: var(--panel-text);
       border-radius: 6px;
-      padding: 5px 8px;
+      padding: 5px 7px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       text-transform: uppercase;
     }
-
-    .hex-text-input:focus {
-      outline: none;
-      border-color: var(--panel-accent);
-    }
-
-    /* Footer del panel izquierdo (Exportar / Guardar) */
-    .sidebar-footer {
-      padding: 14px 20px;
-      background-color: var(--panel-header-bg);
-      border-top: 1px solid var(--panel-border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .footer-btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn-primary-export {
-      width: 100%;
-      background: #2563eb;
-      color: #ffffff;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    .btn-primary-export:hover {
-      filter: brightness(1.08);
-    }
-
-    .btn-primary-export:active {
-      transform: scale(0.99);
-    }
+    .hex-text-input:focus { outline: none; border-color: var(--panel-accent); }
 
     /* ==========================================================================
-       ZONA DERECHA: VISTA PREVIA EN VIVO DE LA WEB DE PROCESOS
+       ZONA DERECHA: VISTA PREVIA EN VIVO Y EDICIÓN DIRECTA
        ========================================================================== */
     .preview-pane {
       flex: 1;
@@ -707,7 +269,6 @@
       flex-direction: column;
     }
 
-    /* Barra flotante superior solo para móviles / alternar vista */
     .mobile-bar {
       display: none;
       background-color: #494B50;
@@ -722,12 +283,122 @@
 
     .preview-container {
       width: 100%;
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 44px 24px 80px;
+      padding: 24px 28px 90px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
+    }
+
+    /* Barra superior derecha de acciones y modo edición */
+    .top-viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .viewer-outline-btn {
+      background: transparent;
+      color: var(--color-title);
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .viewer-outline-btn:hover,
+    .viewer-outline-btn:focus-visible,
+    .viewer-outline-btn.active {
+      border-color: #2563eb;
+      color: #2563eb;
+      background: rgba(37, 99, 235, 0.08);
+      outline: none;
+    }
+
+    .viewer-outline-btn.active {
+      background: rgba(37, 99, 235, 0.14);
+    }
+
+    /* Botón pequeño "Fuente" y popover tipográfico */
+    .font-trigger-btn {
+      background: transparent;
+      color: inherit;
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+
+    .font-trigger-btn:hover,
+    .font-trigger-btn.open {
+      border-color: #2563eb;
+      color: #2563eb;
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .font-popover {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #36383C;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      text-align: left;
+      z-index: 20;
+    }
+
+    .font-popover.open {
+      display: block;
+    }
+
+    .font-popover-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .font-popover-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .font-popover-field label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #D1D5DB;
+    }
+
+    .font-popover-field select,
+    .font-popover-field input {
+      background: #494B50;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
     }
 
     /* 1. Título Superior y 2. Subtítulo */
@@ -736,11 +407,20 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .header-line-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 100%;
     }
 
     .doc-main-title {
-      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-size: 43px;
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.18;
@@ -749,15 +429,32 @@
     }
 
     .doc-subtitle {
-      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      font-size: 19.5px;
       font-weight: 400;
       line-height: 1.5;
       color: var(--color-subtitle);
-      max-width: 720px;
+      max-width: 760px;
       word-break: break-word;
     }
 
+    .editable-inline[contenteditable="true"] {
+      outline: 1px dashed rgba(37, 99, 235, 0.55);
+      border-radius: 6px;
+      padding: 2px 6px;
+      cursor: text;
+    }
+    .editable-inline[contenteditable="true"]:focus {
+      outline: 2px solid #2563eb;
+      background: rgba(37, 99, 235, 0.05);
+    }
+
     /* 3. Bloque de Logo + Disclaimer de texto */
+    .logo-disclaimer-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .logo-disclaimer-card {
       background-color: var(--color-disclaimer-bg);
       border: 1px solid var(--color-disclaimer-border);
@@ -765,8 +462,25 @@
       padding: 18px 22px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 18px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .logo-disclaimer-main {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .logo-controls-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .doc-logo-wrapper {
@@ -778,7 +492,7 @@
 
     .doc-logo-wrapper img,
     .doc-logo-wrapper svg {
-      width: 72px;
+      width: 100%;
       height: auto;
       max-height: 96px;
       object-fit: contain;
@@ -786,26 +500,99 @@
       display: block;
     }
 
+    .mini-icon-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      background: rgba(255, 255, 255, 0.75);
+      color: #111827;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.14s ease;
+    }
+
+    .mini-icon-btn:hover,
+    .mini-icon-btn.active {
+      border-color: #2563eb;
+      color: #2563eb;
+      background: #ffffff;
+    }
+
+    .logo-editor-drawer {
+      display: none;
+      background: #494B50;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .logo-editor-drawer.open {
+      display: flex;
+    }
+
+    .logo-editor-drawer textarea,
+    .logo-editor-drawer input[type="text"] {
+      width: 100%;
+      background: #3B3D42;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .logo-drawer-link a {
+      color: #FFC300;
+      font-weight: 600;
+      font-size: 12px;
+      text-decoration: underline;
+    }
+
+    .disclaimer-side-tools {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .doc-disclaimer-text {
-      font-size: 0.925rem;
+      font-size: 17px;
       line-height: 1.55;
       color: var(--color-disclaimer-text);
       white-space: pre-wrap;
       word-break: break-word;
+      flex: 1;
     }
 
     /* 4. Barra de Búsqueda */
     .search-section {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .search-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .search-bar-wrapper {
       position: relative;
       display: flex;
       align-items: center;
-      width: 100%;
+      flex: 1;
     }
 
     .search-icon-left {
@@ -819,8 +606,8 @@
 
     .doc-search-input {
       width: 100%;
-      padding: 14px 44px 14px 46px;
-      font-size: 1rem;
+      padding: 13px 42px 13px 46px;
+      font-size: 16px;
       font-family: inherit;
       background-color: var(--color-search-bg);
       color: var(--color-search-text);
@@ -867,9 +654,29 @@
       font-size: 13px;
       font-weight: 700;
     }
+    .search-clear-btn.visible { display: flex; }
 
-    .search-clear-btn.visible {
-      display: flex;
+    .placeholder-edit-box {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #494B50;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+    .placeholder-edit-box.open { display: flex; }
+    .placeholder-edit-box input {
+      flex: 1;
+      background: #3B3D42;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
     }
 
     .search-meta-bar {
@@ -885,7 +692,8 @@
 
     .expand-all-controls {
       display: flex;
-      gap: 10px;
+      align-items: center;
+      gap: 8px;
     }
 
     .text-link-btn {
@@ -898,106 +706,129 @@
       padding: 2px 4px;
       border-radius: 4px;
     }
+    .text-link-btn:hover { text-decoration: underline; }
 
-    .text-link-btn:hover {
-      text-decoration: underline;
-    }
-
-    /* 5. Lista de Secciones Colapsables (Acordeones) */
+    /* 5. Lista de Secciones Colapsables con Indentación y Controles Externos */
     .accordions-list {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
+    .section-row-outer {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      transition: margin-left 0.16s ease;
+    }
+
+    .section-indent-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .indent-arrow-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      background: rgba(255, 255, 255, 0.85);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .indent-arrow-btn:hover {
+      border-color: #2563eb;
+      color: #2563eb;
+    }
+
     .accordion-item {
+      flex: 1;
+      min-width: 0;
       border: 1px solid var(--color-accordion-border);
       border-radius: 12px;
       overflow: hidden;
       background-color: var(--color-card-bg);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: box-shadow 0.15s ease;
     }
 
     .accordion-item:hover {
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
     }
 
-    .accordion-trigger {
-      width: 100%;
-      text-align: left;
-      background-color: var(--color-accordion-header-bg);
-      color: var(--color-accordion-title);
-      border: none;
-      padding: 16px 20px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
+    /* Franja superior derecha con botones de texto pequeños de copiar */
+    .accordion-top-copy-strip {
       display: flex;
+      justify-content: flex-end;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      transition: background-color 0.15s ease;
+      gap: 6px;
+      padding: 4px 14px 0 14px;
+      background-color: var(--color-accordion-header-bg);
     }
 
-    .accordion-trigger:hover {
-      background-color: var(--color-accordion-header-hover);
+    .copy-text-pill {
+      background: transparent;
+      border: none;
+      color: var(--color-accordion-title);
+      opacity: 0.7;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 4px;
+      line-height: 1.2;
+    }
+
+    .copy-text-pill:hover {
+      opacity: 1;
+      color: #2563eb;
+      text-decoration: underline;
     }
 
     .accordion-header-row {
-      position: relative;
       display: flex;
-      align-items: stretch;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 14px 14px 16px;
       background-color: var(--color-accordion-header-bg);
     }
 
-    .accordion-header-row .accordion-trigger {
-      padding-right: 140px;
-      position: relative;
+    .accordion-header-row:hover {
+      background-color: var(--color-accordion-header-hover);
     }
 
-    .accordion-header-row .accordion-chevron {
-      position: absolute;
-      right: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-    .accordion-item.open .accordion-header-row .accordion-chevron {
-      transform: translateY(-50%) rotate(180deg);
-    }
-
-    .accordion-copy-btn {
-      position: absolute;
-      z-index: 2;
-      right: 60px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 28px;
-      height: 28px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--color-accordion-border);
-      border-radius: 7px;
-      background: rgba(0, 0, 0, 0.04);
-      color: var(--color-accordion-title);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .accordion-copy-btn:hover {
-      background: rgba(37, 99, 235, 0.12);
-      border-color: var(--color-accent);
-    }
-
-    .accordion-copy-btn svg { width: 15px; height: 15px; display: block; }
-    .accordion-copy-plain-btn { right: 96px; }
-
-    .accordion-title-wrap {
+    .accordion-left-cluster {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .accordion-icon-cluster {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .accordion-icon-subtools {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
     }
 
     .accordion-custom-svg {
@@ -1022,32 +853,66 @@
       border-radius: 50%;
       background-color: var(--color-accent);
       flex-shrink: 0;
+      margin: 7px;
     }
 
-    .accordion-chevron {
+    .accordion-title-text {
+      flex: 1;
+      min-width: 0;
+      font-weight: 700;
+      color: var(--color-accordion-title);
+      word-break: break-word;
+    }
+
+    .accordion-toggle-btn {
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      background-color: rgba(0, 0, 0, 0.04);
-      display: flex;
+      border: none;
+      background-color: rgba(0, 0, 0, 0.05);
+      color: var(--color-accordion-title);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      cursor: pointer;
       transition: transform 0.22s ease;
-      color: var(--color-accordion-title);
     }
 
-    .accordion-item.open .accordion-chevron {
+    .accordion-item.open .accordion-toggle-btn {
       transform: rotate(180deg);
+    }
+
+    .section-svg-drawer {
+      display: none;
+      padding: 8px 16px 10px;
+      background: #494B50;
+      color: #FFFFFF;
+      border-top: 1px solid #686B72;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+    .section-svg-drawer.open { display: block; }
+    .section-svg-drawer textarea {
+      width: 100%;
+      background: #3B3D42;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: monospace;
+      font-size: 11px;
+      min-height: 52px;
+      resize: vertical;
     }
 
     .accordion-panel {
       display: none;
       background-color: var(--color-accordion-body-bg);
       color: var(--color-accordion-body-text);
-      padding: 18px 22px 20px;
+      padding: 14px 20px 18px;
       border-top: 1px solid var(--color-accordion-border);
-      font-size: 0.97rem;
+      font-size: 14.5px;
       line-height: 1.65;
       word-break: break-word;
     }
@@ -1056,22 +921,102 @@
       display: block;
     }
 
-    .accordion-panel p {
+    .section-body-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 5px 8px;
       margin-bottom: 10px;
+      border-radius: 7px;
+      background: #36383C;
+      border: 1px solid #686B72;
+      font-family: Arial, sans-serif;
     }
 
-    .accordion-panel p:last-child {
-      margin-bottom: 0;
+    .body-fmt-btn {
+      background: #494B50;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .body-fmt-btn:hover { background: #666970; }
+
+    .section-body-editable[contenteditable="true"] {
+      outline: 1px dashed rgba(37, 99, 235, 0.5);
+      border-radius: 6px;
+      padding: 4px 6px;
+      min-height: 56px;
+    }
+    .section-body-editable[contenteditable="true"]:focus {
+      outline: 2px solid #2563eb;
+      background: rgba(37, 99, 235, 0.04);
     }
 
-    .accordion-panel ul, .accordion-panel ol {
-      padding-left: 22px;
-      margin: 8px 0;
+    .section-body-raw-html {
+      width: 100%;
+      min-height: 100px;
+      background: #2E3034;
+      color: #F9FAFB;
+      border: 1px solid #686B72;
+      border-radius: 6px;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      margin-bottom: 6px;
     }
 
-    .accordion-panel li {
-      margin-bottom: 4px;
+    /* Controles externos a la derecha del recuadro */
+    .section-outer-right-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 2px;
+      flex-shrink: 0;
     }
+
+    .outer-action-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      background: rgba(255, 255, 255, 0.9);
+      color: #111827;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      font-size: 11px;
+    }
+
+    .outer-action-btn:hover:not(:disabled) {
+      border-color: #2563eb;
+      color: #2563eb;
+    }
+    .outer-action-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .outer-action-btn.delete:hover:not(:disabled) {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .add-section-bottom-btn {
+      margin-top: 4px;
+      align-self: flex-start;
+    }
+
+    .accordion-panel p { margin-bottom: 10px; }
+    .accordion-panel p:last-child { margin-bottom: 0; }
+    .accordion-panel ul, .accordion-panel ol { padding-left: 22px; margin: 8px 0; }
+    .accordion-panel li { margin-bottom: 4px; }
 
     mark.search-highlight {
       background-color: var(--color-highlight-bg);
@@ -1090,7 +1035,7 @@
       color: var(--color-subtitle);
     }
 
-    /* Toast de notificación */
+    /* Toast de notificación (esquina inferior derecha) */
     .toast-notification {
       position: fixed;
       bottom: 22px;
@@ -1100,14 +1045,22 @@
       border: 1px solid #686B72;
       padding: 11px 16px;
       border-radius: 10px;
+      font-family: Arial, sans-serif;
       font-size: 13px;
       font-weight: 600;
+      max-width: 380px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-      z-index: 100;
+      z-index: 120;
       opacity: 0;
       transform: translateY(12px);
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-notification.error {
+      background-color: #991B1B;
+      border-color: #EF4444;
+      color: #FFFFFF;
     }
 
     .toast-notification.show {
@@ -1115,9 +1068,6 @@
       transform: translateY(0);
     }
 
-    /* ==========================================================================
-       ESTILOS DE IMPRESIÓN / EXPORTACIÓN A PDF FINAL
-       ========================================================================== */
     @media print {
       * {
         -webkit-print-color-adjust: exact !important;
@@ -1129,75 +1079,58 @@
         align-items: center !important;
         text-align: left !important;
       }
-      .doc-logo-wrapper {
-        flex: 0 0 auto !important;
-      }
-
+      .doc-logo-wrapper { flex: 0 0 auto !important; }
       html, body, .app-shell, .preview-pane {
         height: auto !important;
         width: 100% !important;
         overflow: visible !important;
         background-color: var(--color-page-bg) !important;
       }
-
       .control-sidebar,
       .mobile-bar,
+      .top-viewer-toolbar,
       .search-section,
       .toast-notification,
-      .accordion-copy-btn {
+      .accordion-top-copy-strip,
+      .section-indent-controls,
+      .section-outer-right-controls,
+      .section-body-toolbar,
+      .section-svg-drawer,
+      .accordion-icon-subtools,
+      .font-trigger-btn,
+      .font-popover,
+      .add-section-bottom-btn {
         display: none !important;
       }
-
       .preview-container {
         max-width: 100% !important;
         padding: 20px 16px !important;
       }
-
       .accordion-item {
         break-inside: avoid;
         page-break-inside: avoid;
       }
-
       .accordion-panel {
         display: block !important;
       }
     }
 
-    /* ==========================================================================
-       RESPONSIVIDAD MÓVIL Y TABLET
-       ========================================================================== */
     @media (max-width: 900px) {
-      .app-shell {
-        flex-direction: column;
-      }
-
-      .mobile-bar {
-        display: flex;
-      }
-
+      .app-shell { flex-direction: column; }
+      .mobile-bar { display: flex; }
       .control-sidebar {
         position: fixed;
         top: 0;
         left: 0;
         bottom: 0;
         width: 100%;
-        max-width: 420px;
+        max-width: 390px;
         transform: translateX(-100%);
         box-shadow: 10px 0 30px rgba(0, 0, 0, 0.45);
       }
-
-      .control-sidebar.mobile-open {
-        transform: translateX(0);
-      }
-
-      .logo-disclaimer-card {
-        flex-direction: column;
-        text-align: center;
-      }
-
-      .preview-container {
-        padding: 26px 16px 64px;
-      }
+      .control-sidebar.mobile-open { transform: translateX(0); }
+      .logo-disclaimer-card { flex-direction: column; text-align: center; }
+      .preview-container { padding: 20px 14px 72px; }
     }
   </style>
 </head>
@@ -1205,13 +1138,13 @@
 
   <div class="app-shell">
     <!-- ======================================================================
-         PANEL DE CONTROL IZQUIERDO
+         PANEL DE CONTROL IZQUIERDO (SOLO COLORES HEX)
          ====================================================================== -->
-    <aside class="control-sidebar" id="controlSidebar" aria-label="Panel de control del constructor">
+    <aside class="control-sidebar" id="controlSidebar" aria-label="Panel de colores HEX">
       <div class="sidebar-header">
         <div class="sidebar-brand">
           <div class="sidebar-brand-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7" rx="1"></rect>
               <rect x="14" y="3" width="7" height="7" rx="1"></rect>
               <rect x="14" y="14" width="7" height="7" rx="1"></rect>
@@ -1219,7 +1152,7 @@
             </svg>
           </div>
           <div class="sidebar-title-group">
-            <h2>Constructor de Listas Colapsables</h2>
+            <h2>Constructor de listas colapsables</h2>
           </div>
         </div>
         <div class="sidebar-header-actions">
@@ -1232,259 +1165,122 @@
         </div>
       </div>
 
-      <!-- Pestañas del Panel -->
-      <nav class="sidebar-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="tab-header" role="tab" aria-selected="true">
-          <span>📝 Encabezado</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="tab-sections" role="tab" aria-selected="false">
-          <span>📑 Secciones</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="tab-colors" role="tab" aria-selected="false">
-          <span>🎨 Colores HEX</span>
-        </button>
-      </nav>
-
-      <!-- Cuerpo del Panel -->
       <div class="sidebar-body">
-        <!-- PESTAÑA 1: ENCABEZADO (TÍTULO, SUBTÍTULO, LOGO, DISCLAIMER, BUSCADOR) -->
-        <div class="tab-panel active" id="tab-header" role="tabpanel">
-          <div class="form-group">
-            <label class="form-label" for="inputPageTitle">Título Superior</label>
-            <input type="text" id="inputPageTitle" class="editor-input" placeholder="Ej. Manual Operativo de Procesos" />
-          </div>
-          <div class="section-typography-grid header-typography-grid">
-            <div class="form-group">
-              <label class="form-label" for="titleFont">Fuente de título</label>
-              <select id="titleFont" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="titleSize">Tamaño (px)</label>
-              <input type="number" id="titleSize" class="editor-input" min="8" max="64" step="0.5" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="inputPageSubtitle">Subtítulo</label>
-            <input type="text" id="inputPageSubtitle" class="editor-input" placeholder="Ej. Guía estándar de procedimientos y lineamientos internos" />
-          </div>
-          <div class="section-typography-grid header-typography-grid">
-            <div class="form-group">
-              <label class="form-label" for="subtitleFont">Fuente de subtítulo</label>
-              <select id="subtitleFont" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="subtitleSize">Tamaño (px)</label>
-              <input type="number" id="subtitleSize" class="editor-input" min="8" max="64" step="0.5" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">
-              <span>Logo Corporativo / Identificador</span>
-              <span class="form-hint" id="logoSizeLabel">36px</span>
-            </label>
-            <div class="logo-upload-box">
-              <div class="logo-actions-row">
-                <div class="logo-actions-left">
-                  <button type="button" class="btn-sm" onclick="restoreDefaultLogo()">
-                    🔄 Logo SVG defecto
-                  </button>
-                  <button type="button" class="btn-sm danger" id="hideLogoBtn" onclick="removeLogo()">
-                    ✕ Ocultar logo
-                  </button>
-                  <button type="button" class="btn-sm" id="showLogoBtn" onclick="showLogo()" style="display: none;">
-                    Mostrar logo
-                  </button>
-                </div>
-                <div class="logo-actions-right">
-                  <button type="button" class="btn-sm" id="copyLogoSvgBtn" onclick="copyLogoSvgText()" title="Copiar texto del SVG">
-                    📋 Copiar SVG
-                  </button>
-                </div>
-              </div>
-              <div class="form-group" style="margin-top: 4px;">
-                <label class="form-label" for="inputLogoSvg">Pegar código SVG del Logo:</label>
-                <textarea id="inputLogoSvg" class="editor-textarea" rows="3" placeholder='<svg viewBox="0 0 24 24">...</svg>' style="font-family: monospace; font-size: 12px;"></textarea>
-                <div class="icons-link-below">
-                  <a href="https://lucide.dev/icons/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Más íconos</a>
-                </div>
-              </div>
-              <div class="form-group" style="margin-top: 4px;">
-                <label class="form-label" for="inputLogoUrl">También puedes usar URL de imagen externa:</label>
-                <input type="text" id="inputLogoUrl" class="editor-input" placeholder="https://ejemplo.com/logo.png" />
-              </div>
-              <div class="form-group" style="margin-top: 4px;">
-                <label class="form-label" for="inputLogoSize">Ancho del Logo (px)</label>
-                <input type="range" id="inputLogoSize" min="24" max="180" value="36" style="width: 100%; accent-color: #FFC300;" />
-              </div>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="inputDisclaimer">Texto del Disclaimer (junto al logo)</label>
-            <textarea id="inputDisclaimer" class="editor-textarea" rows="4" placeholder="Escribe aquí el aviso legal, alcance o nota aclaratoria..."></textarea>
-          </div>
-          <div class="section-typography-grid header-typography-grid">
-            <div class="form-group">
-              <label class="form-label" for="disclaimerFont">Fuente de disclaimer</label>
-              <select id="disclaimerFont" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="disclaimerSize">Tamaño (px)</label>
-              <input type="number" id="disclaimerSize" class="editor-input" min="8" max="64" step="0.5" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="inputSearchPlaceholder">Texto guía de la barra de búsqueda</label>
-            <input type="text" id="inputSearchPlaceholder" class="editor-input" placeholder="Buscar en títulos y contenido..." />
-          </div>
-          <div class="section-typography-grid header-typography-grid">
-            <div class="form-group">
-              <label class="form-label" for="searchFont">Fuente de texto de búsqueda</label>
-              <select id="searchFont" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="searchSize">Tamaño (px)</label>
-              <input type="number" id="searchSize" class="editor-input" min="8" max="64" step="0.5" />
-            </div>
-          </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <span class="form-hint">Colores HEX de toda la página</span>
+          <button type="button" class="btn-sm" onclick="resetDefaultColors()">↺ Restaurar</button>
         </div>
-
-        <!-- PESTAÑA 2: SECCIONES COLAPSABLES (AGREGAR, ELIMINAR, SUBIR, BAJAR, NEGRITA, CURSIVA) -->
-        <div class="tab-panel" id="tab-sections" role="tabpanel">
-          <div class="section-editor-card" style="margin-bottom: 2px;">
-            <div class="form-label">Fuente y tamaño para todas las secciones</div>
-            <div class="section-typography-grid">
-              <div class="form-group">
-                <label class="form-label" for="sectionsFontFamily">Fuente de todas las secciones</label>
-                <select id="sectionsFontFamily" class="editor-input"><option value="CIBFont Sans">CIBFont Sans</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Century Gothic">Century Gothic</option></select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="sectionsTitleSize">Tamaño de títulos (px)</label>
-                <input type="number" id="sectionsTitleSize" class="editor-input" min="8" max="48" step="0.5" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="sectionsContentSize">Tamaño del contenido (px)</label>
-                <input type="number" id="sectionsContentSize" class="editor-input" min="8" max="48" step="0.5" />
-              </div>
-            </div>
-          </div>
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <span class="form-label">Menús Colapsables (<span id="sectionCountBadge">0</span>)</span>
-            <button type="button" class="btn-sm" onclick="addNewSection()">+ Añadir sección</button>
-          </div>
-
-          <div id="sectionsEditorList" style="display: flex; flex-direction: column; gap: 14px;">
-            <!-- Renderizado dinámico mediante JS -->
-          </div>
-
-          <button type="button" class="btn-add-section" onclick="addNewSection()">
-            <span>＋ Agregar nueva sección colapsable</span>
-          </button>
-        </div>
-
-        <!-- PESTAÑA 3: PALETA DE COLORES HEX DE TODA LA PÁGINA -->
-        <div class="tab-panel" id="tab-colors" role="tabpanel">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <span class="form-hint">Personaliza cada color en formato HEX</span>
-            <button type="button" class="btn-sm" onclick="resetDefaultColors()">↺ Restaurar colores</button>
-          </div>
-
-          <div id="colorsControlContainer" style="display: flex; flex-direction: column; gap: 10px;">
-            <!-- Renderizado dinámico de los controles HEX -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Pie del Panel: Exportar HTML Final o Guardar/Cargar Proyecto -->
-      <div class="sidebar-footer">
-        <button type="button" class="btn-primary-export" onclick="exportFinalHTML()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span>Descargar HTML Final (sin panel)</span>
-        </button>
-        <button type="button" class="btn-primary-export" onclick="exportFinalPDF()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="12" y1="18" x2="12" y2="12"></line>
-            <polyline points="9 15 12 18 15 15"></polyline>
-          </svg>
-          <span>Descargar PDF Final</span>
-        </button>
-        <div class="footer-btn-row">
-          <button type="button" class="btn-sm" style="justify-content: center;" onclick="exportProjectJSON()">
-            💾 Guardar JSON
-          </button>
-          <button type="button" class="btn-sm" style="justify-content: center;" onclick="document.getElementById('importJsonInput').click()">
-            📂 Cargar JSON
-          </button>
-          <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
-        </div>
+        <div id="colorsControlContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
       </div>
     </aside>
 
     <!-- ======================================================================
-         ZONA DERECHA: VISTA PREVIA EN TIEMPO REAL
+         ZONA DERECHA: VISTA PREVIA Y EDICIÓN EN VIVO
          ====================================================================== -->
     <main class="preview-pane" id="previewPane">
-      <!-- Barra superior solo visible en pantallas pequeñas -->
       <div class="mobile-bar">
-        <span style="font-size: 13px; font-weight: 700;">Vista Previa en Vivo</span>
-        <button type="button" class="btn-sm" onclick="toggleMobileSidebar(true)">⚙️ Editar Panel</button>
+        <span style="font-size: 13px; font-weight: 700;">Constructor de listas colapsables</span>
+        <button type="button" class="btn-sm" onclick="toggleMobileSidebar(true)">🎨 Colores</button>
       </div>
 
       <div class="preview-container">
+        <!-- Barra superior derecha: 4 botones + Modo edición -->
+        <div class="top-viewer-toolbar">
+          <button type="button" class="viewer-outline-btn" onclick="exportFinalHTML()">Descargar HTML</button>
+          <button type="button" class="viewer-outline-btn" onclick="exportFinalPDF()">Descargar PDF</button>
+          <button type="button" class="viewer-outline-btn" onclick="exportProjectJSON()">Guardar JSON</button>
+          <button type="button" class="viewer-outline-btn" onclick="document.getElementById('importJsonInput').click()">Cargar JSON</button>
+          <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
+          <button type="button" class="viewer-outline-btn active" id="editModeToggleBtn" onclick="toggleEditMode()">Editar: ON</button>
+        </div>
+
         <!-- 1. Título y 2. Subtítulo -->
         <header class="doc-header-block">
-          <h1 class="doc-main-title" id="previewTitle"></h1>
-          <p class="doc-subtitle" id="previewSubtitle"></p>
+          <div class="header-line-row">
+            <h1 class="doc-main-title" id="previewTitle"></h1>
+            <button type="button" class="font-trigger-btn edit-only-control" id="titleFontBtn" onclick="toggleFontPopover('title')">Fuente</button>
+          </div>
+          <div class="font-popover" id="popover-title"></div>
+
+          <div class="header-line-row">
+            <p class="doc-subtitle" id="previewSubtitle"></p>
+            <button type="button" class="font-trigger-btn edit-only-control" id="subtitleFontBtn" onclick="toggleFontPopover('subtitle')">Fuente</button>
+          </div>
+          <div class="font-popover" id="popover-subtitle"></div>
         </header>
 
         <!-- 3. Logo + Disclaimer de Texto -->
-        <section class="logo-disclaimer-card" id="previewDisclaimerCard" aria-label="Información y aviso">
-          <div class="doc-logo-wrapper" id="previewLogoContainer"></div>
-          <div class="doc-disclaimer-text" id="previewDisclaimer"></div>
-        </section>
+        <div class="logo-disclaimer-wrapper">
+          <section class="logo-disclaimer-card" id="previewDisclaimerCard" aria-label="Información y aviso">
+            <div class="logo-disclaimer-main">
+              <div class="logo-controls-column">
+                <div class="doc-logo-wrapper" id="previewLogoContainer"></div>
+                <div class="edit-only-control" style="display: flex; gap: 4px; align-items: center;">
+                  <button type="button" class="mini-icon-btn" id="logoPencilBtn" onclick="toggleLogoDrawer()" title="Editar logo">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  </button>
+                  <button type="button" class="mini-icon-btn" id="logoEyeBtn" onclick="toggleLogoVisibility()" title="Ocultar / mostrar logo">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="doc-disclaimer-text" id="previewDisclaimer"></div>
+            </div>
+            <div class="disclaimer-side-tools edit-only-control">
+              <button type="button" class="font-trigger-btn" id="disclaimerFontBtn" onclick="toggleFontPopover('disclaimer')">Fuente</button>
+            </div>
+          </section>
+          <div class="font-popover" id="popover-disclaimer"></div>
+          <div class="logo-editor-drawer" id="logoEditorDrawer"></div>
+        </div>
 
         <!-- 4. Barra de Búsqueda -->
         <section class="search-section" aria-label="Buscador de procesos">
-          <div class="search-bar-wrapper">
-            <span class="search-icon-left" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </span>
-            <input
-              type="search"
-              id="previewSearchInput"
-              class="doc-search-input"
-              placeholder="Buscar en títulos y contenido de los procesos..."
-              autocomplete="off"
-            />
-            <button type="button" class="search-clear-btn" id="searchClearBtn" title="Limpiar búsqueda" onclick="clearSearch()">✕</button>
+          <div class="search-bar-row">
+            <div class="search-bar-wrapper">
+              <span class="search-icon-left" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                type="search"
+                id="previewSearchInput"
+                class="doc-search-input"
+                placeholder="Buscar proceso, palabra clave o instrucción..."
+                autocomplete="off"
+              />
+              <button type="button" class="search-clear-btn" id="searchClearBtn" title="Limpiar búsqueda" onclick="clearSearch()">✕</button>
+            </div>
+            <button type="button" class="mini-icon-btn edit-only-control" id="searchPlaceholderPencilBtn" onclick="togglePlaceholderEditor()" title="Editar texto guía de búsqueda" style="width: 34px; height: 34px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            </button>
+          </div>
+
+          <div class="placeholder-edit-box" id="placeholderEditBox">
+            <span style="font-weight: 600;">Placeholder:</span>
+            <input type="text" id="placeholderEditorInput" />
           </div>
 
           <div class="search-meta-bar">
             <span id="searchStatusText">Mostrando todas las secciones</span>
             <div class="expand-all-controls">
+              <button type="button" class="font-trigger-btn edit-only-control" id="sectionsFontBtn" onclick="toggleFontPopover('sections')">Fuente</button>
               <button type="button" class="text-link-btn" onclick="toggleAllAccordions(true)">Expandir todo</button>
               <span>·</span>
               <button type="button" class="text-link-btn" onclick="toggleAllAccordions(false)">Colapsar todo</button>
             </div>
           </div>
+          <div class="font-popover" id="popover-sections"></div>
         </section>
 
         <!-- 5. Menús Colapsables -->
-        <section class="accordions-list" id="previewAccordionsList" aria-label="Secciones del proceso">
-          <!-- Renderizado dinámico de acordeones -->
-        </section>
+        <section class="accordions-list" id="previewAccordionsList" aria-label="Secciones del proceso"></section>
+
+        <div class="edit-only-control add-section-bottom-btn">
+          <button type="button" class="viewer-outline-btn" onclick="addNewSection()">+ Agregar sección</button>
+        </div>
       </div>
     </main>
   </div>
@@ -1496,7 +1292,8 @@
     /* ==========================================================================
        ESTADO INICIAL Y CONFIGURACIÓN POR DEFECTO (PLANTILLA JSON)
        ========================================================================== */
-    const STORAGE_KEY = "web_constructora_procesos_v2";
+    const STORAGE_KEY = "web_constructora_procesos_v3";
+    const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
 
     const DEFAULT_SVG_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lightbulb preview-icon"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`;
 
@@ -1553,6 +1350,7 @@
 
     const DEFAULT_STATE = {
       panelTheme: "dark",
+      editMode: true,
       title: "Título",
       subtitle: "Subtítulo",
       logoType: "svg",
@@ -1566,22 +1364,10 @@
         contentSize: 14.5
       },
       headerTypography: {
-        title: {
-          fontFamily: "Arial",
-          size: 43
-        },
-        subtitle: {
-          fontFamily: "Arial",
-          size: 19.5
-        },
-        disclaimer: {
-          fontFamily: "Arial",
-          size: 17
-        },
-        search: {
-          fontFamily: "Arial",
-          size: 16
-        }
+        title: { fontFamily: "Arial", size: 43 },
+        subtitle: { fontFamily: "Arial", size: 19.5 },
+        disclaimer: { fontFamily: "Arial", size: 17 },
+        search: { fontFamily: "Arial", size: 16 }
       },
       disclaimer: "Notas",
       searchPlaceholder: "Buscar proceso, palabra clave o instrucción...",
@@ -1592,6 +1378,7 @@
           title: "Titulo",
           content: "Cuerpo",
           isOpen: false,
+          level: 0,
           iconVisible: true,
           svgIcon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot-message-square preview-icon\"><path d=\"M12 6V2H8\"/><path d=\"M15 11v2\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z\"/><path d=\"M9 11v2\"/></svg>",
           titleFontFamily: "CIBFont Sans",
@@ -1602,6 +1389,7 @@
         {
           id: "sec-1797003174055",
           title: "2. Nueva Sección de Proceso",
+          level: 0,
           iconVisible: true,
           svgIcon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot-message-square preview-icon\"><path d=\"M12 6V2H8\"/><path d=\"M15 11v2\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z\"/><path d=\"M9 11v2\"/></svg>",
           content: "<p>Describe aquí los pasos clave, responsables o criterios de esta sección. Usa los botones <b>Negrita</b> o <i>Cursiva</i> arriba para resaltar puntos importantes.</p>",
@@ -1616,13 +1404,16 @@
 
     let appState = loadInitialState();
     let currentSearchQuery = "";
+    let activeFontPopoverKey = null;
+    let logoDrawerOpen = false;
+    let placeholderDrawerOpen = false;
+    const openSectionSvgDrawers = new Set();
+    const rawHtmlSections = new Set();
 
-    /* ==========================================================================
-       PERSISTENCIA EN LOCALSTORAGE
-       ========================================================================== */
-    function normalizeSectionTypography(section) {
+    function normalizeSection(section) {
       return {
         ...section,
+        level: Math.max(0, Number(section.level) || 0),
         iconVisible: section.iconVisible !== false,
         titleFontFamily: section.titleFontFamily || "CIBFont Sans",
         titleFontSize: Number(section.titleFontSize) || 17,
@@ -1640,9 +1431,9 @@
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
           ...parsed,
           panelTheme: parsed.panelTheme === "light" ? "light" : "dark",
+          editMode: parsed.editMode !== false,
           colors: { ...DEFAULT_COLORS, ...(parsed.colors || {}) },
           logoVisible: parsed.logoVisible !== false,
-          fontFamily: parsed.fontFamily || "CIBFont Sans",
           sectionTypography: { ...DEFAULT_STATE.sectionTypography, ...(parsed.sectionTypography || {}) },
           headerTypography: {
             ...DEFAULT_STATE.headerTypography,
@@ -1652,7 +1443,9 @@
             disclaimer: { ...DEFAULT_STATE.headerTypography.disclaimer, ...(parsed.headerTypography?.disclaimer || {}) },
             search: { ...DEFAULT_STATE.headerTypography.search, ...(parsed.headerTypography?.search || {}) }
           },
-          sections: Array.isArray(parsed.sections) ? parsed.sections.map(normalizeSectionTypography) : JSON.parse(JSON.stringify(DEFAULT_STATE.sections))
+          sections: Array.isArray(parsed.sections)
+            ? parsed.sections.map(normalizeSection)
+            : JSON.parse(JSON.stringify(DEFAULT_STATE.sections))
         };
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1662,26 +1455,19 @@
     function saveStateToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        // Ignorar errores de cuota si ocurre
-      }
+      } catch (e) {}
     }
 
-    /* ==========================================================================
-       INICIALIZACIÓN DE LA APLICACIÓN
-       ========================================================================== */
     document.addEventListener("DOMContentLoaded", () => {
       applyPanelTheme();
-      initTabs();
-      bindHeaderInputs();
-      bindTypographyControls();
-      renderSectionsEditor();
       renderColorsControls();
       applyAllColorsToCSS();
-      renderPreviewHeader();
-      renderPreviewAccordions();
+      applyEditModeUI();
+      bindHeaderDirectEditing();
       bindSearchInput();
       bindImportJSON();
+      renderPreviewHeader();
+      renderPreviewAccordions();
       handleResponsiveCloseButton();
       window.addEventListener("resize", handleResponsiveCloseButton);
     });
@@ -1703,6 +1489,44 @@
       saveStateToStorage();
     }
 
+    function applyEditModeUI() {
+      const isEdit = Boolean(appState.editMode);
+      const btn = document.getElementById("editModeToggleBtn");
+      if (btn) {
+        btn.textContent = isEdit ? "Editar: ON" : "Editar: OFF";
+        btn.classList.toggle("active", isEdit);
+      }
+
+      document.querySelectorAll(".edit-only-control").forEach((el) => {
+        el.style.display = isEdit ? "" : "none";
+      });
+
+      const titleEl = document.getElementById("previewTitle");
+      const subtitleEl = document.getElementById("previewSubtitle");
+      const disclaimerEl = document.getElementById("previewDisclaimer");
+      [titleEl, subtitleEl, disclaimerEl].forEach((el) => {
+        if (!el) return;
+        el.contentEditable = isEdit ? "true" : "false";
+        el.classList.toggle("editable-inline", isEdit);
+      });
+
+      if (!isEdit) {
+        activeFontPopoverKey = null;
+        logoDrawerOpen = false;
+        placeholderDrawerOpen = false;
+        renderFontPopovers();
+        renderLogoDrawer();
+        document.getElementById("placeholderEditBox")?.classList.remove("open");
+      }
+    }
+
+    function toggleEditMode() {
+      appState.editMode = !appState.editMode;
+      applyEditModeUI();
+      renderPreviewAccordions();
+      saveStateToStorage();
+    }
+
     function handleResponsiveCloseButton() {
       const btn = document.getElementById("closeSidebarMobileBtn");
       if (!btn) return;
@@ -1711,141 +1535,191 @@
 
     function toggleMobileSidebar(open) {
       const sidebar = document.getElementById("controlSidebar");
-      if (open) {
-        sidebar.classList.add("mobile-open");
-      } else {
-        sidebar.classList.remove("mobile-open");
-      }
+      if (open) sidebar.classList.add("mobile-open");
+      else sidebar.classList.remove("mobile-open");
     }
 
     /* ==========================================================================
-       NAVEGACIÓN DE PESTAÑAS DEL PANEL IZQUIERDO
+       EDICIÓN EN SITIO DE ENCABEZADO, LOGO, FUENTES Y BUSCADOR
        ========================================================================== */
-    function initTabs() {
-      const tabButtons = document.querySelectorAll(".tab-btn");
-      const tabPanels = document.querySelectorAll(".tab-panel");
+    function bindHeaderDirectEditing() {
+      const titleEl = document.getElementById("previewTitle");
+      const subtitleEl = document.getElementById("previewSubtitle");
+      const disclaimerEl = document.getElementById("previewDisclaimer");
+      const placeholderInput = document.getElementById("placeholderEditorInput");
 
-      tabButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetId = btn.getAttribute("data-tab");
-          tabButtons.forEach((b) => {
-            b.classList.remove("active");
-            b.setAttribute("aria-selected", "false");
-          });
-          tabPanels.forEach((p) => p.classList.remove("active"));
-
-          btn.classList.add("active");
-          btn.setAttribute("aria-selected", "true");
-          document.getElementById(targetId).classList.add("active");
-        });
-      });
-    }
-
-    /* ==========================================================================
-       VINCULACIÓN DE CONTROLES DEL ENCABEZADO (TÍTULO, SUBTÍTULO, LOGO, DISCLAIMER)
-       ========================================================================== */
-    const FONT_FAMILIES = ["CIBFont Sans", "Arial", "Tahoma", "Century Gothic"];
-
-    function bindTypographyControls() {
-      const headerKeys = ["title", "subtitle", "disclaimer", "search"];
-      headerKeys.forEach((key) => {
-        let font = document.getElementById(`${key}Font`);
-        let size = document.getElementById(`${key}Size`);
-        font.replaceWith(font.cloneNode(true)); size.replaceWith(size.cloneNode(true));
-        font = document.getElementById(`${key}Font`); size = document.getElementById(`${key}Size`);
-        const cfg = appState.headerTypography[key];
-        font.value = FONT_FAMILIES.includes(cfg.fontFamily) ? cfg.fontFamily : "CIBFont Sans";
-        size.value = cfg.size;
-        const update = () => {
-          cfg.fontFamily = font.value;
-          cfg.size = Math.max(8, Math.min(64, Number(size.value) || cfg.size));
-          renderPreviewHeader();
-          saveStateToStorage();
-        };
-        font.addEventListener("change", update);
-        size.addEventListener("input", update);
-      });
-
-      let sectionFont = document.getElementById("sectionsFontFamily");
-      let sectionTitleSize = document.getElementById("sectionsTitleSize");
-      let sectionContentSize = document.getElementById("sectionsContentSize");
-      [sectionFont, sectionTitleSize, sectionContentSize].forEach(el => el.replaceWith(el.cloneNode(true)));
-      sectionFont = document.getElementById("sectionsFontFamily");
-      sectionTitleSize = document.getElementById("sectionsTitleSize");
-      sectionContentSize = document.getElementById("sectionsContentSize");
-      sectionFont.value = appState.sectionTypography.fontFamily;
-      sectionTitleSize.value = appState.sectionTypography.titleSize;
-      sectionContentSize.value = appState.sectionTypography.contentSize;
-      const updateSections = () => {
-        appState.sectionTypography.fontFamily = sectionFont.value;
-        appState.sectionTypography.titleSize = Math.max(8, Math.min(48, Number(sectionTitleSize.value) || 17));
-        appState.sectionTypography.contentSize = Math.max(8, Math.min(48, Number(sectionContentSize.value) || 14.5));
-        renderPreviewAccordions();
-        saveStateToStorage();
-      };
-      sectionFont.addEventListener("change", updateSections);
-      sectionTitleSize.addEventListener("input", updateSections);
-      sectionContentSize.addEventListener("input", updateSections);
-    }
-
-    function bindHeaderInputs() {
-      const inputTitle = document.getElementById("inputPageTitle");
-      const inputSubtitle = document.getElementById("inputPageSubtitle");
-      const inputDisclaimer = document.getElementById("inputDisclaimer");
-      const inputLogoSvg = document.getElementById("inputLogoSvg");
-      const inputLogoUrl = document.getElementById("inputLogoUrl");
-      const inputLogoSize = document.getElementById("inputLogoSize");
-      const inputSearchPlaceholder = document.getElementById("inputSearchPlaceholder");
-
-      inputTitle.value = appState.title;
-      inputSubtitle.value = appState.subtitle;
-      inputDisclaimer.value = appState.disclaimer;
-      inputLogoSize.value = appState.logoSize || 36;
-      document.getElementById("logoSizeLabel").textContent = `${appState.logoSize || 36}px`;
-      inputSearchPlaceholder.value = appState.searchPlaceholder;
-      inputLogoSvg.value = appState.logoType === "svg" ? appState.logoData : "";
-      updateLogoVisibilityButtons();
-      if (appState.logoType === "image" && appState.logoData.startsWith("http")) {
-        inputLogoUrl.value = appState.logoData;
-      }
-
-      inputTitle.addEventListener("input", (e) => {
-        appState.title = e.target.value;
-        renderPreviewHeader();
+      titleEl.addEventListener("input", () => {
+        appState.title = titleEl.textContent || "";
         saveStateToStorage();
       });
 
-      inputSubtitle.addEventListener("input", (e) => {
-        appState.subtitle = e.target.value;
-        renderPreviewHeader();
+      subtitleEl.addEventListener("input", () => {
+        appState.subtitle = subtitleEl.textContent || "";
         saveStateToStorage();
       });
 
-      inputDisclaimer.addEventListener("input", (e) => {
-        appState.disclaimer = e.target.value;
-        renderPreviewHeader();
+      disclaimerEl.addEventListener("input", () => {
+        appState.disclaimer = disclaimerEl.textContent || "";
         saveStateToStorage();
       });
 
-      inputSearchPlaceholder.addEventListener("input", (e) => {
+      placeholderInput.addEventListener("input", (e) => {
         appState.searchPlaceholder = e.target.value;
         document.getElementById("previewSearchInput").placeholder = appState.searchPlaceholder || "Buscar...";
         saveStateToStorage();
       });
+    }
 
-      inputLogoSize.addEventListener("input", (e) => {
-        appState.logoSize = parseInt(e.target.value, 10) || 36;
-        document.getElementById("logoSizeLabel").textContent = `${appState.logoSize}px`;
-        renderPreviewHeader();
-        saveStateToStorage();
+    function togglePlaceholderEditor() {
+      if (!appState.editMode) return;
+      placeholderDrawerOpen = !placeholderDrawerOpen;
+      const box = document.getElementById("placeholderEditBox");
+      const input = document.getElementById("placeholderEditorInput");
+      if (box && input) {
+        box.classList.toggle("open", placeholderDrawerOpen);
+        input.value = appState.searchPlaceholder || "";
+        if (placeholderDrawerOpen) input.focus();
+      }
+    }
+
+    function toggleFontPopover(key) {
+      if (!appState.editMode) return;
+      activeFontPopoverKey = activeFontPopoverKey === key ? null : key;
+      renderFontPopovers();
+    }
+
+    function renderFontPopovers() {
+      const keys = ["title", "subtitle", "disclaimer", "sections"];
+      keys.forEach((key) => {
+        const pop = document.getElementById(`popover-${key}`);
+        if (!pop) return;
+        const isOpen = activeFontPopoverKey === key && appState.editMode;
+        pop.classList.toggle("open", isOpen);
+        if (!isOpen) {
+          pop.innerHTML = "";
+          return;
+        }
+
+        if (key === "sections") {
+          const st = appState.sectionTypography;
+          pop.innerHTML = `
+            <div class="font-popover-grid">
+              <div class="font-popover-field">
+                <label>Fuente secciones</label>
+                <select id="popSecFont">${FONT_FAMILIES.map(f => `<option value="${f}" ${st.fontFamily === f ? "selected" : ""}>${f}</option>`).join("")}</select>
+              </div>
+              <div class="font-popover-field">
+                <label>Título (px)</label>
+                <input type="number" id="popSecTitleSize" min="8" max="48" step="0.5" value="${st.titleSize}" style="width:70px;" />
+              </div>
+              <div class="font-popover-field">
+                <label>Contenido (px)</label>
+                <input type="number" id="popSecContentSize" min="8" max="48" step="0.5" value="${st.contentSize}" style="width:70px;" />
+              </div>
+            </div>
+          `;
+          const applySecFont = () => {
+            appState.sectionTypography.fontFamily = document.getElementById("popSecFont").value;
+            appState.sectionTypography.titleSize = Math.max(8, Math.min(48, Number(document.getElementById("popSecTitleSize").value) || 17));
+            appState.sectionTypography.contentSize = Math.max(8, Math.min(48, Number(document.getElementById("popSecContentSize").value) || 14.5));
+            renderPreviewAccordions();
+            saveStateToStorage();
+          };
+          pop.querySelectorAll("select, input").forEach((el) => {
+            el.addEventListener("change", applySecFont);
+            el.addEventListener("input", applySecFont);
+          });
+        } else {
+          const cfg = appState.headerTypography[key];
+          pop.innerHTML = `
+            <div class="font-popover-grid">
+              <div class="font-popover-field">
+                <label>Fuente</label>
+                <select id="popHdrFont-${key}">${FONT_FAMILIES.map(f => `<option value="${f}" ${cfg.fontFamily === f ? "selected" : ""}>${f}</option>`).join("")}</select>
+              </div>
+              <div class="font-popover-field">
+                <label>Tamaño (px)</label>
+                <input type="number" id="popHdrSize-${key}" min="8" max="72" step="0.5" value="${cfg.size}" style="width:72px;" />
+              </div>
+            </div>
+          `;
+          const applyHdrFont = () => {
+            cfg.fontFamily = document.getElementById(`popHdrFont-${key}`).value;
+            cfg.size = Math.max(8, Math.min(72, Number(document.getElementById(`popHdrSize-${key}`).value) || cfg.size));
+            renderPreviewHeader();
+            saveStateToStorage();
+          };
+          pop.querySelectorAll("select, input").forEach((el) => {
+            el.addEventListener("change", applyHdrFont);
+            el.addEventListener("input", applyHdrFont);
+          });
+        }
       });
+    }
 
-      inputLogoSvg.addEventListener("input", (e) => {
-        const svgCode = e.target.value.trim();
-        if (svgCode) {
+    function toggleLogoDrawer() {
+      if (!appState.editMode) return;
+      logoDrawerOpen = !logoDrawerOpen;
+      renderLogoDrawer();
+    }
+
+    function renderLogoDrawer() {
+      const drawer = document.getElementById("logoEditorDrawer");
+      if (!drawer) return;
+      const open = logoDrawerOpen && appState.editMode;
+      drawer.classList.toggle("open", open);
+      if (!open) {
+        drawer.innerHTML = "";
+        return;
+      }
+
+      drawer.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm" id="btnDrawerRestoreLogo">🔄 Logo SVG defecto</button>
+            <button type="button" class="btn-sm ${appState.logoVisible === false ? "" : "danger"}" id="btnDrawerToggleLogo">${appState.logoVisible === false ? "Mostrar logo" : "✕ Ocultar logo"}</button>
+          </div>
+          <button type="button" class="btn-sm" id="btnDrawerCopyLogo">📋 Copiar SVG</button>
+        </div>
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:4px;">Código SVG del logo:</label>
+          <textarea id="drawerLogoSvgInput" rows="3" style="font-family:monospace;">${escapeHTML(appState.logoType === "svg" ? appState.logoData : "")}</textarea>
+          <div class="logo-drawer-link" style="margin-top:4px;">
+            <a href="https://lucide.dev/icons/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Más íconos</a>
+          </div>
+        </div>
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:4px;">URL de imagen externa:</label>
+          <input type="text" id="drawerLogoUrlInput" value="${escapeHTML(appState.logoType === "image" ? appState.logoData : "")}" placeholder="https://ejemplo.com/logo.png" />
+        </div>
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:4px;">Ancho del logo: <span id="drawerLogoSizeVal">${appState.logoSize || 36}px</span></label>
+          <input type="range" id="drawerLogoSizeInput" min="20" max="180" value="${appState.logoSize || 36}" style="width:100%; accent-color:#FFC300;" />
+        </div>
+      `;
+
+      document.getElementById("btnDrawerRestoreLogo").onclick = () => {
+        appState.logoType = "svg";
+        appState.logoData = DEFAULT_SVG_LOGO;
+        appState.logoVisible = true;
+        renderPreviewHeader();
+        renderLogoDrawer();
+        saveStateToStorage();
+        showToast("Logo por defecto restaurado");
+      };
+
+      document.getElementById("btnDrawerToggleLogo").onclick = () => {
+        toggleLogoVisibility();
+        renderLogoDrawer();
+      };
+
+      document.getElementById("btnDrawerCopyLogo").onclick = () => copyLogoSvgText();
+
+      document.getElementById("drawerLogoSvgInput").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        if (val) {
           appState.logoType = "svg";
-          appState.logoData = svgCode;
-          inputLogoUrl.value = "";
+          appState.logoData = val;
         } else {
           appState.logoType = "none";
           appState.logoData = "";
@@ -1854,415 +1728,43 @@
         saveStateToStorage();
       });
 
-      inputLogoUrl.addEventListener("input", (e) => {
-        const url = e.target.value.trim();
-        if (url) {
+      document.getElementById("drawerLogoUrlInput").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        if (val) {
           appState.logoType = "image";
-          appState.logoData = url;
-          inputLogoSvg.value = "";
+          appState.logoData = val;
           renderPreviewHeader();
           saveStateToStorage();
         }
       });
+
+      document.getElementById("drawerLogoSizeInput").addEventListener("input", (e) => {
+        const px = parseInt(e.target.value, 10) || 36;
+        appState.logoSize = px;
+        document.getElementById("drawerLogoSizeVal").textContent = `${px}px`;
+        renderPreviewHeader();
+        saveStateToStorage();
+      });
+    }
+
+    function toggleLogoVisibility() {
+      appState.logoVisible = !(appState.logoVisible !== false);
+      renderPreviewHeader();
+      saveStateToStorage();
+      showToast(appState.logoVisible ? "Logo visible" : "Logo ocultado");
     }
 
     async function copyLogoSvgText() {
-      const svgText = (document.getElementById("inputLogoSvg")?.value || (appState.logoType === "svg" ? appState.logoData : "") || "").trim();
+      const svgText = (document.getElementById("drawerLogoSvgInput")?.value || (appState.logoType === "svg" ? appState.logoData : "") || "").trim();
       if (!svgText) {
         showToast("No hay código SVG para copiar");
         return;
       }
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(svgText);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = svgText;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          const ok = document.execCommand("copy");
-          ta.remove();
-          if (!ok) throw new Error("copy failed");
-        }
-        showToast("Código SVG del logo copiado");
-      } catch (e) {
-        showToast("No se pudo copiar el SVG");
-      }
-    }
-
-    function restoreDefaultLogo() {
-      appState.logoType = "svg";
-      appState.logoData = DEFAULT_SVG_LOGO;
-      appState.logoVisible = true;
-      updateLogoVisibilityButtons();
-      document.getElementById("inputLogoSvg").value = DEFAULT_SVG_LOGO;
-      document.getElementById("inputLogoUrl").value = "";
-      renderPreviewHeader();
-      saveStateToStorage();
-      showToast("Logo vectorial por defecto restaurado");
-    }
-
-    function updateLogoVisibilityButtons() {
-      const hidden = appState.logoVisible === false;
-      const hideBtn = document.getElementById("hideLogoBtn");
-      const showBtn = document.getElementById("showLogoBtn");
-      if (hideBtn) hideBtn.style.display = hidden ? "none" : "inline-flex";
-      if (showBtn) showBtn.style.display = hidden ? "inline-flex" : "none";
-    }
-
-    function removeLogo() {
-      appState.logoVisible = false;
-      updateLogoVisibilityButtons();
-      renderPreviewHeader();
-      saveStateToStorage();
-      showToast("Logo ocultado");
-    }
-
-    function showLogo() {
-      appState.logoVisible = true;
-      updateLogoVisibilityButtons();
-      renderPreviewHeader();
-      saveStateToStorage();
-      showToast("Logo visible");
+      await copyTextValue(svgText, "Código SVG del logo copiado");
     }
 
     /* ==========================================================================
-       EDITOR DE SECCIONES COLAPSABLES (AGREGAR, ELIMINAR, SUBIR, BAJAR, FORMATO)
-       ========================================================================== */
-    function renderSectionsEditor() {
-      const list = document.getElementById("sectionsEditorList");
-      list.innerHTML = "";
-
-      appState.sections = appState.sections.map(normalizeSectionTypography);
-      appState.sections.forEach((sec, index) => {
-        const card = document.createElement("div");
-        card.className = "section-editor-card";
-        card.dataset.id = sec.id;
-
-        const header = document.createElement("div");
-        header.className = "section-card-header";
-
-        const badge = document.createElement("span");
-        badge.className = "section-badge";
-        badge.textContent = `Sección #${index + 1}`;
-
-        const controls = document.createElement("div");
-        controls.className = "section-controls";
-
-        const btnUp = document.createElement("button");
-        btnUp.type = "button";
-        btnUp.className = "icon-action-btn";
-        btnUp.title = "Subir posición";
-        btnUp.disabled = index === 0;
-        btnUp.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
-        btnUp.onclick = () => moveSection(index, -1);
-
-        const btnDown = document.createElement("button");
-        btnDown.type = "button";
-        btnDown.className = "icon-action-btn";
-        btnDown.title = "Bajar posición";
-        btnDown.disabled = index === appState.sections.length - 1;
-        btnDown.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
-        btnDown.onclick = () => moveSection(index, 1);
-
-        const btnDelete = document.createElement("button");
-        btnDelete.type = "button";
-        btnDelete.className = "icon-action-btn delete";
-        btnDelete.title = "Eliminar sección";
-        btnDelete.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>`;
-        btnDelete.onclick = () => deleteSection(index);
-
-        controls.appendChild(btnUp);
-        controls.appendChild(btnDown);
-        controls.appendChild(btnDelete);
-
-        header.appendChild(badge);
-        header.appendChild(controls);
-
-        const titleGroup = document.createElement("div");
-        titleGroup.className = "form-group";
-        const titleLabel = document.createElement("label");
-        titleLabel.className = "form-label";
-        titleLabel.textContent = "Título del menú colapsable";
-
-        const titleInput = document.createElement("input");
-        titleInput.type = "text";
-        titleInput.className = "editor-input";
-        titleInput.value = sec.title;
-        titleInput.placeholder = "Título de la sección...";
-        titleInput.addEventListener("input", (e) => {
-          appState.sections[index].title = e.target.value;
-          renderPreviewAccordions();
-          saveStateToStorage();
-        });
-
-        titleGroup.appendChild(titleLabel);
-        titleGroup.appendChild(titleInput);
-
-        const svgGroup = document.createElement("div");
-        svgGroup.className = "form-group";
-
-        const svgTopRow = document.createElement("div");
-        svgTopRow.className = "section-icon-toggle-row";
-
-        const svgLabel = document.createElement("label");
-        svgLabel.className = "form-label";
-        svgLabel.textContent = "Código SVG junto al título (opcional)";
-
-        const toggleIconBtn = document.createElement("button");
-        toggleIconBtn.type = "button";
-        const isIconHidden = appState.sections[index].iconVisible === false;
-        toggleIconBtn.className = isIconHidden ? "btn-sm" : "btn-sm danger";
-        toggleIconBtn.textContent = isIconHidden ? "Mostrar ícono" : "✕ Ocultar ícono";
-        toggleIconBtn.addEventListener("click", () => {
-          appState.sections[index].iconVisible = !(appState.sections[index].iconVisible !== false);
-          renderSectionsEditor();
-          renderPreviewAccordions();
-          saveStateToStorage();
-          showToast(appState.sections[index].iconVisible ? "Ícono de sección visible" : "Ícono de sección ocultado");
-        });
-
-        svgTopRow.appendChild(svgLabel);
-        svgTopRow.appendChild(toggleIconBtn);
-
-        const svgInput = document.createElement("textarea");
-        svgInput.className = "editor-textarea";
-        svgInput.rows = 2;
-        svgInput.style.minHeight = "52px";
-        svgInput.style.fontFamily = "monospace";
-        svgInput.style.fontSize = "12px";
-        svgInput.value = sec.svgIcon || "";
-        svgInput.placeholder = '<svg viewBox="0 0 24 24">...</svg>';
-        svgInput.addEventListener("input", (e) => {
-          appState.sections[index].svgIcon = e.target.value.trim();
-          renderPreviewAccordions();
-          saveStateToStorage();
-        });
-
-        svgGroup.appendChild(svgTopRow);
-        svgGroup.appendChild(svgInput);
-
-        const contentGroup = document.createElement("div");
-        contentGroup.className = "form-group";
-        const contentLabel = document.createElement("label");
-        contentLabel.className = "form-label";
-        contentLabel.textContent = "Contenido desplegable";
-
-        const richWrapper = document.createElement("div");
-        richWrapper.className = "rich-editor-wrapper";
-
-        const toolbar = document.createElement("div");
-        toolbar.className = "rich-toolbar";
-
-        const editable = document.createElement("div");
-        editable.className = "rich-editable-area";
-        editable.contentEditable = "true";
-        editable.setAttribute("data-placeholder", "Escribe aquí el contenido de esta sección...");
-        editable.innerHTML = sec.content;
-
-        const rawHtmlArea = document.createElement("textarea");
-        rawHtmlArea.className = "rich-raw-html-area";
-        rawHtmlArea.style.display = "none";
-        rawHtmlArea.value = sec.content || "";
-
-        const formatButtons = [
-          { cmd: "bold", label: "N", title: "Negrita (Ctrl+B)", style: "font-weight:800;" },
-          { cmd: "italic", label: "K", title: "Cursiva (Ctrl+I)", style: "font-style:italic; font-family: Georgia, serif;" },
-          { cmd: "underline", label: "S", title: "Subrayado (Ctrl+U)", style: "text-decoration:underline;" }
-        ];
-
-        formatButtons.forEach((fb) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "format-btn";
-          b.title = fb.title;
-          b.innerHTML = `<span style="${fb.style}">${fb.label}</span>`;
-          b.addEventListener("mousedown", (e) => {
-            e.preventDefault();
-            editable.focus();
-            document.execCommand(fb.cmd, false, null);
-            syncEditableContent();
-            updateToolbarActiveStates();
-          });
-          toolbar.appendChild(b);
-        });
-
-        const divider = document.createElement("span");
-        divider.className = "toolbar-divider";
-        toolbar.appendChild(divider);
-
-        const btnList = document.createElement("button");
-        btnList.type = "button";
-        btnList.className = "format-btn";
-        btnList.title = "Lista con viñetas";
-        btnList.textContent = "• Lista";
-        btnList.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          editable.focus();
-          document.execCommand("insertUnorderedList", false, null);
-          syncEditableContent();
-        });
-        toolbar.appendChild(btnList);
-
-        const btnOrderedList = document.createElement("button");
-        btnOrderedList.type = "button";
-        btnOrderedList.className = "format-btn";
-        btnOrderedList.title = "Lista numerada";
-        btnOrderedList.textContent = "1. Lista";
-        btnOrderedList.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          editable.focus();
-          document.execCommand("insertOrderedList", false, null);
-          syncEditableContent();
-        });
-        toolbar.appendChild(btnOrderedList);
-
-        const btnClearFmt = document.createElement("button");
-        btnClearFmt.type = "button";
-        btnClearFmt.className = "format-btn";
-        btnClearFmt.title = "Limpiar formato";
-        btnClearFmt.textContent = "Tx";
-        btnClearFmt.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          editable.focus();
-          document.execCommand("removeFormat", false, null);
-          syncEditableContent();
-        });
-        toolbar.appendChild(btnClearFmt);
-
-        const btnHtmlCode = document.createElement("button");
-        btnHtmlCode.type = "button";
-        btnHtmlCode.className = "html-source-btn";
-        btnHtmlCode.title = "Editar código HTML";
-        btnHtmlCode.setAttribute("aria-label", "Editar código HTML de esta sección");
-        btnHtmlCode.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code-xml preview-icon"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>`;
-
-        let isRawHtmlMode = false;
-
-        btnHtmlCode.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          isRawHtmlMode = !isRawHtmlMode;
-          btnHtmlCode.classList.toggle("active", isRawHtmlMode);
-
-          if (isRawHtmlMode) {
-            rawHtmlArea.value = appState.sections[index].content || "";
-            editable.style.display = "none";
-            rawHtmlArea.style.display = "block";
-            toolbar.querySelectorAll(".format-btn").forEach((b) => { b.disabled = true; });
-            rawHtmlArea.focus();
-          } else {
-            editable.innerHTML = rawHtmlArea.value;
-            rawHtmlArea.style.display = "none";
-            editable.style.display = "block";
-            toolbar.querySelectorAll(".format-btn").forEach((b) => { b.disabled = false; });
-            syncEditableContent();
-            editable.focus();
-          }
-        });
-
-        rawHtmlArea.addEventListener("input", () => {
-          appState.sections[index].content = rawHtmlArea.value;
-          editable.innerHTML = rawHtmlArea.value;
-          renderPreviewAccordions();
-          saveStateToStorage();
-        });
-
-        toolbar.appendChild(btnHtmlCode);
-
-        function syncEditableContent() {
-          appState.sections[index].content = editable.innerHTML;
-          rawHtmlArea.value = editable.innerHTML;
-          renderPreviewAccordions();
-          saveStateToStorage();
-        }
-
-        function updateToolbarActiveStates() {
-          const btns = toolbar.querySelectorAll(".format-btn");
-          if (btns[0]) btns[0].classList.toggle("active", document.queryCommandState("bold"));
-          if (btns[1]) btns[1].classList.toggle("active", document.queryCommandState("italic"));
-          if (btns[2]) btns[2].classList.toggle("active", document.queryCommandState("underline"));
-        }
-
-        editable.addEventListener("input", syncEditableContent);
-        editable.addEventListener("keyup", updateToolbarActiveStates);
-        editable.addEventListener("mouseup", updateToolbarActiveStates);
-
-        editable.addEventListener("paste", (e) => {
-          e.preventDefault();
-          const text = (e.clipboardData || window.clipboardData).getData("text/plain");
-          document.execCommand("insertText", false, text);
-          syncEditableContent();
-        });
-
-        richWrapper.appendChild(toolbar);
-        richWrapper.appendChild(editable);
-        richWrapper.appendChild(rawHtmlArea);
-
-        contentGroup.appendChild(contentLabel);
-        contentGroup.appendChild(richWrapper);
-
-        card.appendChild(header);
-        card.appendChild(titleGroup);
-        card.appendChild(svgGroup);
-        card.appendChild(contentGroup);
-        list.appendChild(card);
-      });
-
-      updateSectionCounter();
-    }
-
-    function addNewSection() {
-      const nextNum = appState.sections.length + 1;
-      appState.sections.push({
-        id: "sec-" + Date.now(),
-        title: `${nextNum}. Nueva Sección de Proceso`,
-        svgIcon: "",
-        iconVisible: true,
-        content: "<p>Describe aquí los pasos clave, responsables o criterios de esta sección. Usa los botones <b>Negrita</b> o <i>Cursiva</i> arriba para resaltar puntos importantes.</p>",
-        isOpen: true,
-        titleFontFamily: "CIBFont Sans",
-        titleFontSize: 17,
-        contentFontFamily: "CIBFont Sans",
-        contentFontSize: 15.5
-      });
-      renderSectionsEditor();
-      renderPreviewAccordions();
-      saveStateToStorage();
-      showToast("Sección agregada");
-
-      const sidebarBody = document.querySelector(".sidebar-body");
-      sidebarBody.scrollTop = sidebarBody.scrollHeight;
-    }
-
-    function deleteSection(index) {
-      appState.sections.splice(index, 1);
-      renderSectionsEditor();
-      renderPreviewAccordions();
-      saveStateToStorage();
-      showToast("Sección eliminada");
-    }
-
-    function moveSection(index, direction) {
-      const newIndex = index + direction;
-      if (newIndex < 0 || newIndex >= appState.sections.length) return;
-      const temp = appState.sections[index];
-      appState.sections[index] = appState.sections[newIndex];
-      appState.sections[newIndex] = temp;
-
-      renderSectionsEditor();
-      renderPreviewAccordions();
-      saveStateToStorage();
-    }
-
-    function updateSectionCounter() {
-      document.getElementById("sectionCountBadge").textContent = appState.sections.length;
-    }
-
-    /* ==========================================================================
-       CONTROL DE COLORES HEX DE TODA LA PÁGINA
+       COLORES HEX
        ========================================================================== */
     function renderColorsControls() {
       const container = document.getElementById("colorsControlContainer");
@@ -2276,7 +1778,6 @@
 
         groupObj.items.forEach((item) => {
           const currentHex = appState.colors[item.key] || DEFAULT_COLORS[item.key];
-
           const row = document.createElement("div");
           row.className = "color-row";
 
@@ -2320,7 +1821,6 @@
 
           inputsWrap.appendChild(colorInput);
           inputsWrap.appendChild(hexInput);
-
           row.appendChild(label);
           row.appendChild(inputsWrap);
           container.appendChild(row);
@@ -2362,7 +1862,118 @@
     }
 
     /* ==========================================================================
-       RENDERIZADO DE LA VISTA PREVIA DERECHA
+       JERARQUÍA, MOVIMIENTO EN BLOQUE Y BORRADO SEGURO DE SECCIONES
+       ========================================================================== */
+    function getSubtreeEndIndex(startIndex) {
+      const baseLevel = Math.max(0, Number(appState.sections[startIndex]?.level) || 0);
+      let end = startIndex;
+      for (let i = startIndex + 1; i < appState.sections.length; i++) {
+        const lvl = Math.max(0, Number(appState.sections[i].level) || 0);
+        if (lvl > baseLevel) end = i;
+        else break;
+      }
+      return end;
+    }
+
+    function hasDirectChildren(index) {
+      const baseLevel = Math.max(0, Number(appState.sections[index]?.level) || 0);
+      const next = appState.sections[index + 1];
+      if (!next) return false;
+      return (Math.max(0, Number(next.level) || 0)) > baseLevel;
+    }
+
+    function indentSectionRight(index) {
+      const current = appState.sections[index];
+      if (!current) return;
+      const currentLevel = Math.max(0, Number(current.level) || 0);
+      let hasValidParent = false;
+      for (let i = index - 1; i >= 0; i--) {
+        const prevLevel = Math.max(0, Number(appState.sections[i].level) || 0);
+        if (prevLevel <= currentLevel) {
+          hasValidParent = true;
+          break;
+        }
+      }
+      if (!hasValidParent) return;
+      current.level = currentLevel + 1;
+      renderPreviewAccordions();
+      saveStateToStorage();
+    }
+
+    function indentSectionLeft(index) {
+      const current = appState.sections[index];
+      if (!current) return;
+      const currentLevel = Math.max(0, Number(current.level) || 0);
+      if (currentLevel <= 0) return;
+      current.level = currentLevel - 1;
+      renderPreviewAccordions();
+      saveStateToStorage();
+    }
+
+    function moveSectionBlock(index, direction) {
+      const blockStart = index;
+      const blockEnd = getSubtreeEndIndex(index);
+      const block = appState.sections.slice(blockStart, blockEnd + 1);
+
+      if (direction === -1) {
+        if (blockStart === 0) return;
+        const targetIndex = blockStart - 1;
+        const remaining = appState.sections.filter((_, idx) => idx < blockStart || idx > blockEnd);
+        remaining.splice(targetIndex, 0, ...block);
+        appState.sections = remaining;
+      } else if (direction === 1) {
+        if (blockEnd >= appState.sections.length - 1) return;
+        const targetStart = blockEnd + 1;
+        const targetEnd = getSubtreeEndIndex(targetStart);
+        const insertAfterCount = (targetEnd - targetStart) + 1;
+        const remaining = appState.sections.filter((_, idx) => idx < blockStart || idx > blockEnd);
+        const newInsertPos = Math.min(remaining.length, blockStart + insertAfterCount);
+        remaining.splice(newInsertPos, 0, ...block);
+        appState.sections = remaining;
+      }
+
+      renderPreviewAccordions();
+      saveStateToStorage();
+    }
+
+    function deleteSectionSafe(index) {
+      if (hasDirectChildren(index)) {
+        showToast("No se puede eliminar: tiene hijos. Desindente o reasigne los hijos antes.", true);
+        return;
+      }
+      const secId = appState.sections[index]?.id;
+      if (secId) {
+        openSectionSvgDrawers.delete(secId);
+        rawHtmlSections.delete(secId);
+      }
+      appState.sections.splice(index, 1);
+      renderPreviewAccordions();
+      saveStateToStorage();
+      showToast("Sección eliminada");
+    }
+
+    function addNewSection() {
+      const nextNum = appState.sections.length + 1;
+      appState.sections.push({
+        id: "sec-" + Date.now(),
+        title: `${nextNum}. Nueva Sección de Proceso`,
+        level: 0,
+        iconVisible: true,
+        svgIcon: "",
+        content: "<p>Describe aquí los pasos clave, responsables o criterios de esta sección.</p>",
+        isOpen: true,
+        titleFontFamily: "CIBFont Sans",
+        titleFontSize: 17,
+        contentFontFamily: "CIBFont Sans",
+        contentFontSize: 15.5
+      });
+      renderPreviewAccordions();
+      saveStateToStorage();
+      showToast("Sección agregada");
+    }
+
+    /* ==========================================================================
+       RENDERIZADO DE ENCABEZADO Y SECCIONES EN EL VISOR
        ========================================================================== */
     function renderPreviewHeader() {
       const titleEl = document.getElementById("previewTitle");
@@ -2371,17 +1982,24 @@
       const logoContainer = document.getElementById("previewLogoContainer");
       const disclaimerEl = document.getElementById("previewDisclaimer");
       const searchInput = document.getElementById("previewSearchInput");
+      const eyeBtn = document.getElementById("logoEyeBtn");
 
-      titleEl.textContent = appState.title || "Título de la Página";
       const ht = appState.headerTypography || DEFAULT_STATE.headerTypography;
+
+      if (document.activeElement !== titleEl) {
+        titleEl.textContent = appState.title || "Título";
+      }
       titleEl.style.fontFamily = `"${ht.title.fontFamily}", sans-serif`;
       titleEl.style.fontSize = `${ht.title.size}px`;
-      subtitleEl.textContent = appState.subtitle || "";
+
+      if (document.activeElement !== subtitleEl) {
+        subtitleEl.textContent = appState.subtitle || "";
+      }
       subtitleEl.style.fontFamily = `"${ht.subtitle.fontFamily}", sans-serif`;
       subtitleEl.style.fontSize = `${ht.subtitle.size}px`;
-      subtitleEl.style.display = appState.subtitle ? "block" : "none";
+      subtitleEl.style.display = (appState.subtitle || appState.editMode) ? "block" : "none";
 
-      searchInput.placeholder = appState.searchPlaceholder || "Buscar en títulos y contenido...";
+      searchInput.placeholder = appState.searchPlaceholder || "Buscar...";
       searchInput.style.fontFamily = `"${ht.search.fontFamily}", sans-serif`;
       searchInput.style.fontSize = `${ht.search.size}px`;
 
@@ -2389,37 +2007,36 @@
       const showLogoGraphic = hasLogo && appState.logoVisible !== false;
       const hasDisclaimer = Boolean(appState.disclaimer && appState.disclaimer.trim());
 
-      if (!showLogoGraphic && !hasDisclaimer) {
-        disclaimerCard.style.display = "none";
-        return;
-      }
+      disclaimerCard.style.display = (!showLogoGraphic && !hasDisclaimer && !appState.editMode) ? "none" : "flex";
 
-      disclaimerCard.style.display = "flex";
-      disclaimerEl.textContent = appState.disclaimer || "";
+      if (document.activeElement !== disclaimerEl) {
+        disclaimerEl.textContent = appState.disclaimer || "";
+      }
       disclaimerEl.style.fontFamily = `"${ht.disclaimer.fontFamily}", sans-serif`;
       disclaimerEl.style.fontSize = `${ht.disclaimer.size}px`;
-      disclaimerEl.style.display = hasDisclaimer ? "block" : "none";
+
+      if (eyeBtn) {
+        eyeBtn.title = appState.logoVisible === false ? "Mostrar logo" : "Ocultar logo";
+        eyeBtn.classList.toggle("active", appState.logoVisible === false);
+      }
 
       logoContainer.innerHTML = "";
       if (showLogoGraphic) {
         logoContainer.style.display = "flex";
-        const widthPx = `${appState.logoSize || 36}px`;
-
+        logoContainer.style.width = `${appState.logoSize || 36}px`;
         if (appState.logoType === "svg") {
           logoContainer.innerHTML = appState.logoData;
           const svgEl = logoContainer.querySelector("svg");
           if (svgEl) {
-            svgEl.style.width = widthPx;
+            svgEl.style.width = "100%";
             svgEl.style.height = "auto";
           }
         } else {
           const img = document.createElement("img");
           img.src = appState.logoData;
           img.alt = "Logo";
-          img.style.width = widthPx;
-          img.onerror = () => {
-            logoContainer.style.display = "none";
-          };
+          img.style.width = "100%";
+          img.onerror = () => { logoContainer.style.display = "none"; };
           logoContainer.appendChild(img);
         }
       } else {
@@ -2427,32 +2044,25 @@
       }
     }
 
-    async function copySectionHtml(html, button) {
-      const originalTitle = button.title;
+    async function copyTextValue(text, toastMsg) {
       try {
         if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(html);
+          await navigator.clipboard.writeText(text);
         } else {
           const textarea = document.createElement("textarea");
-          textarea.value = html;
+          textarea.value = text;
           textarea.setAttribute("readonly", "");
           textarea.style.position = "fixed";
           textarea.style.opacity = "0";
           document.body.appendChild(textarea);
           textarea.select();
-          const copied = document.execCommand("copy");
+          const ok = document.execCommand("copy");
           textarea.remove();
-          if (!copied) throw new Error("No se pudo copiar el contenido");
+          if (!ok) throw new Error("copy failed");
         }
-        button.title = "Contenido HTML copiado";
-        button.setAttribute("aria-label", "Contenido HTML copiado");
-        showToast("Contenido HTML copiado");
-        setTimeout(() => {
-          button.title = originalTitle;
-          button.setAttribute("aria-label", "Copiar contenido HTML de esta sección");
-        }, 1600);
-      } catch (error) {
-        showToast("No se pudo copiar. Intenta nuevamente.");
+        showToast(toastMsg);
+      } catch (err) {
+        showToast("No se pudo copiar", true);
       }
     }
 
@@ -2465,41 +2075,11 @@
         if (node.nodeType !== Node.ELEMENT_NODE) return "";
         if (node.tagName === "BR") return "\n";
         let text = "";
-        node.childNodes.forEach(child => { text += walk(child); });
+        node.childNodes.forEach((child) => { text += walk(child); });
         if (blockTags.has(node.tagName)) text += "\n";
         return text;
       }
       return walk(root).replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-    }
-
-    async function copySectionPlainText(html, button) {
-      const originalTitle = button.title;
-      const plainText = htmlToPlainText(html);
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(plainText);
-        } else {
-          const textarea = document.createElement("textarea");
-          textarea.value = plainText;
-          textarea.setAttribute("readonly", "");
-          textarea.style.position = "fixed";
-          textarea.style.opacity = "0";
-          document.body.appendChild(textarea);
-          textarea.select();
-          const copied = document.execCommand("copy");
-          textarea.remove();
-          if (!copied) throw new Error("No se pudo copiar el texto");
-        }
-        button.title = "Texto copiado";
-        button.setAttribute("aria-label", "Texto copiado");
-        showToast("Texto sin formato copiado");
-        setTimeout(() => {
-          button.title = originalTitle;
-          button.setAttribute("aria-label", "Copiar texto sin formato de esta sección");
-        }, 1600);
-      } catch (error) {
-        showToast("No se pudo copiar. Intenta nuevamente.");
-      }
     }
 
     function renderPreviewAccordions() {
@@ -2508,99 +2088,321 @@
       container.innerHTML = "";
 
       const query = currentSearchQuery.trim().toLowerCase();
+      const st = appState.sectionTypography || DEFAULT_STATE.sectionTypography;
+      const isEdit = Boolean(appState.editMode);
       let visibleCount = 0;
 
       appState.sections.forEach((sec, idx) => {
         const plainTitle = (sec.title || "").toLowerCase();
         const plainBody = stripHtml(sec.content || "").toLowerCase();
-
         const matches = !query || plainTitle.includes(query) || plainBody.includes(query);
         if (!matches) return;
-
         visibleCount++;
 
-        const item = document.createElement("article");
+        const level = Math.max(0, Number(sec.level) || 0);
         const shouldOpen = query ? true : Boolean(sec.isOpen);
+
+        const outerRow = document.createElement("div");
+        outerRow.className = "section-row-outer";
+        outerRow.style.marginLeft = `${level * 24}px`;
+
+        if (isEdit) {
+          const indentBox = document.createElement("div");
+          indentBox.className = "section-indent-controls";
+
+          const btnLeft = document.createElement("button");
+          btnLeft.type = "button";
+          btnLeft.className = "indent-arrow-btn";
+          btnLeft.title = "Disminuir indentación";
+          btnLeft.textContent = "←";
+          btnLeft.onclick = () => indentSectionLeft(idx);
+
+          const btnRight = document.createElement("button");
+          btnRight.type = "button";
+          btnRight.className = "indent-arrow-btn";
+          btnRight.title = "Indentar dentro de sección padre";
+          btnRight.textContent = "→";
+          btnRight.onclick = () => indentSectionRight(idx);
+
+          indentBox.appendChild(btnLeft);
+          indentBox.appendChild(btnRight);
+          outerRow.appendChild(indentBox);
+        }
+
+        const item = document.createElement("article");
         item.className = "accordion-item" + (shouldOpen ? " open" : "");
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "accordion-trigger";
-        const sectionTypography = appState.sectionTypography || DEFAULT_STATE.sectionTypography;
-        btn.style.fontFamily = `"${String(sectionTypography.fontFamily || "CIBFont Sans").replace(/"/g, "")}", sans-serif`;
-        btn.style.fontSize = `${Number(sectionTypography.titleSize) || 17}px`;
-        btn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+        // Franja superior derecha con botones de texto pequeños
+        const topCopyStrip = document.createElement("div");
+        topCopyStrip.className = "accordion-top-copy-strip";
 
-        const titleHtml = query
-          ? highlightPlainText(sec.title || "Sección sin título", currentSearchQuery.trim())
-          : escapeHTML(sec.title || "Sección sin título");
+        const copyPlainBtn = document.createElement("button");
+        copyPlainBtn.type = "button";
+        copyPlainBtn.className = "copy-text-pill";
+        copyPlainBtn.textContent = "Copiar texto";
+        copyPlainBtn.onclick = () => {
+          const plain = `${sec.title || "Sección"}\n\n${htmlToPlainText(sec.content || "")}`.trim();
+          copyTextValue(plain, "Texto copiado");
+        };
 
-        const showIcon = sec.iconVisible !== false;
-        const iconLeadHtml = !showIcon
-          ? ""
-          : (sec.svgIcon && sec.svgIcon.trim())
-            ? `<span class="accordion-custom-svg" aria-hidden="true">${sec.svgIcon.trim()}</span>`
-            : `<span class="accordion-step-dot"></span>`;
+        const copyHtmlBtn = document.createElement("button");
+        copyHtmlBtn.type = "button";
+        copyHtmlBtn.className = "copy-text-pill";
+        copyHtmlBtn.textContent = "Copiar HTML";
+        copyHtmlBtn.onclick = () => {
+          const htmlSnippet = `<h2>${escapeHTML(sec.title || "Sección")}</h2>\n${sec.content || ""}`;
+          copyTextValue(htmlSnippet, "HTML copiado");
+        };
 
-        btn.innerHTML = `
-          <span class="accordion-title-wrap">
-            ${iconLeadHtml}
-            <span>${titleHtml}</span>
-          </span>
-          <span class="accordion-chevron" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </span>
-        `;
+        topCopyStrip.appendChild(copyPlainBtn);
+        topCopyStrip.appendChild(copyHtmlBtn);
 
-        btn.addEventListener("click", () => {
-          const isCurrentlyOpen = item.classList.contains("open");
-          item.classList.toggle("open", !isCurrentlyOpen);
-          btn.setAttribute("aria-expanded", !isCurrentlyOpen ? "true" : "false");
-          appState.sections[idx].isOpen = !isCurrentlyOpen;
-          saveStateToStorage();
-        });
-
-        const panel = document.createElement("div");
-        panel.className = "accordion-panel";
-        panel.style.fontFamily = `"${String(sectionTypography.fontFamily || "CIBFont Sans").replace(/"/g, "")}", sans-serif`;
-        panel.style.fontSize = `${Number(sectionTypography.contentSize) || 14.5}px`;
-        panel.innerHTML = query
-          ? highlightHtmlContent(sec.content || "", currentSearchQuery.trim())
-          : (sec.content || "<p><em>Sin contenido aún.</em></p>");
-
+        // Cabecera principal con ícono/viñeta, título editable y flecha de despliegue
         const headerRow = document.createElement("div");
         headerRow.className = "accordion-header-row";
-        headerRow.appendChild(btn);
 
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "accordion-copy-btn";
-        copyBtn.title = "Copiar contenido HTML";
-        copyBtn.setAttribute("aria-label", "Copiar contenido HTML de esta sección");
-        copyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>';
-        copyBtn.addEventListener("click", (event) => {
-          event.stopPropagation();
-          copySectionHtml(`<h2>${escapeHTML(sec.title || "Sección sin título")}</h2>\n${sec.content || ""}`, copyBtn);
-        });
-        headerRow.appendChild(copyBtn);
+        const leftCluster = document.createElement("div");
+        leftCluster.className = "accordion-left-cluster";
 
-        const plainCopyBtn = document.createElement("button");
-        plainCopyBtn.type = "button";
-        plainCopyBtn.className = "accordion-copy-btn accordion-copy-plain-btn";
-        plainCopyBtn.title = "Copiar texto sin formato";
-        plainCopyBtn.setAttribute("aria-label", "Copiar texto sin formato de esta sección");
-        plainCopyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy preview-icon" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
-        plainCopyBtn.addEventListener("click", (event) => {
-          event.stopPropagation();
-          copySectionPlainText(`<h2>${escapeHTML(sec.title || "Sección sin título")}</h2>\n${sec.content || ""}`, plainCopyBtn);
-        });
-        headerRow.appendChild(plainCopyBtn);
+        const iconCluster = document.createElement("div");
+        iconCluster.className = "accordion-icon-cluster";
 
+        const showIcon = sec.iconVisible !== false;
+        if (showIcon) {
+          if (sec.svgIcon && sec.svgIcon.trim()) {
+            const svgSpan = document.createElement("span");
+            svgSpan.className = "accordion-custom-svg";
+            svgSpan.setAttribute("aria-hidden", "true");
+            svgSpan.innerHTML = sec.svgIcon.trim();
+            iconCluster.appendChild(svgSpan);
+          } else {
+            const dot = document.createElement("span");
+            dot.className = "accordion-step-dot";
+            iconCluster.appendChild(dot);
+          }
+        }
+
+        if (isEdit) {
+          const iconTools = document.createElement("div");
+          iconTools.className = "accordion-icon-subtools";
+
+          const pencilBtn = document.createElement("button");
+          pencilBtn.type = "button";
+          pencilBtn.className = "mini-icon-btn" + (openSectionSvgDrawers.has(sec.id) ? " active" : "");
+          pencilBtn.title = "Editar SVG del ícono";
+          pencilBtn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+          pencilBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (openSectionSvgDrawers.has(sec.id)) openSectionSvgDrawers.delete(sec.id);
+            else openSectionSvgDrawers.add(sec.id);
+            renderPreviewAccordions();
+          };
+
+          const eyeBtn = document.createElement("button");
+          eyeBtn.type = "button";
+          eyeBtn.className = "mini-icon-btn" + (!showIcon ? " active" : "");
+          eyeBtn.title = showIcon ? "Ocultar ícono" : "Mostrar ícono";
+          eyeBtn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`;
+          eyeBtn.onclick = (e) => {
+            e.stopPropagation();
+            appState.sections[idx].iconVisible = !showIcon;
+            renderPreviewAccordions();
+            saveStateToStorage();
+          };
+
+          iconTools.appendChild(pencilBtn);
+          iconTools.appendChild(eyeBtn);
+          iconCluster.appendChild(iconTools);
+        }
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "accordion-title-text" + (isEdit ? " editable-inline" : "");
+        titleEl.style.fontFamily = `"${String(st.fontFamily || "CIBFont Sans").replace(/"/g, "")}", sans-serif`;
+        titleEl.style.fontSize = `${Number(st.titleSize) || 17}px`;
+        titleEl.contentEditable = isEdit ? "true" : "false";
+        titleEl.innerHTML = query
+          ? highlightPlainText(sec.title || "", currentSearchQuery.trim())
+          : escapeHTML(sec.title || "");
+
+        if (isEdit) {
+          titleEl.addEventListener("input", () => {
+            appState.sections[idx].title = titleEl.textContent || "";
+            saveStateToStorage();
+          });
+        }
+
+        leftCluster.appendChild(iconCluster);
+        leftCluster.appendChild(titleEl);
+
+        const chevronBtn = document.createElement("button");
+        chevronBtn.type = "button";
+        chevronBtn.className = "accordion-toggle-btn";
+        chevronBtn.title = shouldOpen ? "Colapsar" : "Expandir";
+        chevronBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+        chevronBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+        chevronBtn.onclick = () => {
+          const next = !item.classList.contains("open");
+          item.classList.toggle("open", next);
+          chevronBtn.setAttribute("aria-expanded", next ? "true" : "false");
+          appState.sections[idx].isOpen = next;
+          saveStateToStorage();
+        };
+
+        headerRow.appendChild(leftCluster);
+        headerRow.appendChild(chevronBtn);
+
+        item.appendChild(topCopyStrip);
         item.appendChild(headerRow);
+
+        // Drawer desplegable para pegar SVG del ícono
+        if (isEdit && openSectionSvgDrawers.has(sec.id)) {
+          const svgDrawer = document.createElement("div");
+          svgDrawer.className = "section-svg-drawer open";
+          const ta = document.createElement("textarea");
+          ta.placeholder = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">...</svg>';
+          ta.value = sec.svgIcon || "";
+          ta.addEventListener("input", (e) => {
+            appState.sections[idx].svgIcon = e.target.value.trim();
+            saveStateToStorage();
+          });
+          ta.addEventListener("change", () => renderPreviewAccordions());
+          svgDrawer.appendChild(ta);
+          item.appendChild(svgDrawer);
+        }
+
+        // Panel de contenido desplegable
+        const panel = document.createElement("div");
+        panel.className = "accordion-panel";
+        panel.style.fontFamily = `"${String(st.fontFamily || "CIBFont Sans").replace(/"/g, "")}", sans-serif`;
+        panel.style.fontSize = `${Number(st.contentSize) || 14.5}px`;
+
+        const bodyEditable = document.createElement("div");
+        bodyEditable.className = "section-body-editable" + (isEdit ? " editable-inline" : "");
+        bodyEditable.contentEditable = isEdit ? "true" : "false";
+        bodyEditable.innerHTML = query
+          ? highlightHtmlContent(sec.content || "", currentSearchQuery.trim())
+          : (sec.content || "");
+
+        const bodyRawHtml = document.createElement("textarea");
+        bodyRawHtml.className = "section-body-raw-html";
+        bodyRawHtml.style.display = isEdit && rawHtmlSections.has(sec.id) ? "block" : "none";
+        bodyRawHtml.value = sec.content || "";
+        if (isEdit && rawHtmlSections.has(sec.id)) {
+          bodyEditable.style.display = "none";
+        }
+
+        if (isEdit) {
+          const bodyToolbar = document.createElement("div");
+          bodyToolbar.className = "section-body-toolbar";
+
+          const fmtActions = [
+            { cmd: "bold", label: "N", style: "font-weight:800;" },
+            { cmd: "italic", label: "K", style: "font-style:italic;" },
+            { cmd: "underline", label: "S", style: "text-decoration:underline;" }
+          ];
+          fmtActions.forEach((act) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "body-fmt-btn";
+            b.innerHTML = `<span style="${act.style}">${act.label}</span>`;
+            b.onmousedown = (e) => {
+              e.preventDefault();
+              bodyEditable.focus();
+              document.execCommand(act.cmd, false, null);
+              appState.sections[idx].content = bodyEditable.innerHTML;
+              bodyRawHtml.value = bodyEditable.innerHTML;
+              saveStateToStorage();
+            };
+            bodyToolbar.appendChild(b);
+          });
+
+          const ulBtn = document.createElement("button");
+          ulBtn.type = "button";
+          ulBtn.className = "body-fmt-btn";
+          ulBtn.textContent = "• Lista";
+          ulBtn.onmousedown = (e) => {
+            e.preventDefault();
+            bodyEditable.focus();
+            document.execCommand("insertUnorderedList", false, null);
+            appState.sections[idx].content = bodyEditable.innerHTML;
+            bodyRawHtml.value = bodyEditable.innerHTML;
+            saveStateToStorage();
+          };
+
+          const htmlBtn = document.createElement("button");
+          htmlBtn.type = "button";
+          htmlBtn.className = "body-fmt-btn";
+          htmlBtn.textContent = "</> HTML";
+          htmlBtn.onclick = () => {
+            if (rawHtmlSections.has(sec.id)) {
+              rawHtmlSections.delete(sec.id);
+              appState.sections[idx].content = bodyRawHtml.value;
+            } else {
+              rawHtmlSections.add(sec.id);
+              bodyRawHtml.value = appState.sections[idx].content || "";
+            }
+            renderPreviewAccordions();
+            saveStateToStorage();
+          };
+
+          bodyToolbar.appendChild(ulBtn);
+          bodyToolbar.appendChild(htmlBtn);
+          panel.appendChild(bodyToolbar);
+
+          bodyEditable.addEventListener("input", () => {
+            appState.sections[idx].content = bodyEditable.innerHTML;
+            bodyRawHtml.value = bodyEditable.innerHTML;
+            saveStateToStorage();
+          });
+
+          bodyRawHtml.addEventListener("input", () => {
+            appState.sections[idx].content = bodyRawHtml.value;
+            bodyEditable.innerHTML = bodyRawHtml.value;
+            saveStateToStorage();
+          });
+        }
+
+        panel.appendChild(bodyEditable);
+        panel.appendChild(bodyRawHtml);
         item.appendChild(panel);
-        container.appendChild(item);
+        outerRow.appendChild(item);
+
+        // Controles externos verticales a la derecha: subir, bajar, eliminar
+        if (isEdit) {
+          const rightControls = document.createElement("div");
+          rightControls.className = "section-outer-right-controls";
+
+          const subEnd = getSubtreeEndIndex(idx);
+          const btnUp = document.createElement("button");
+          btnUp.type = "button";
+          btnUp.className = "outer-action-btn";
+          btnUp.title = "Subir bloque";
+          btnUp.disabled = idx === 0;
+          btnUp.textContent = "↑";
+          btnUp.onclick = () => moveSectionBlock(idx, -1);
+
+          const btnDown = document.createElement("button");
+          btnDown.type = "button";
+          btnDown.className = "outer-action-btn";
+          btnDown.title = "Bajar bloque";
+          btnDown.disabled = subEnd >= appState.sections.length - 1;
+          btnDown.textContent = "↓";
+          btnDown.onclick = () => moveSectionBlock(idx, 1);
+
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "outer-action-btn delete";
+          btnDel.title = "Eliminar sección";
+          btnDel.textContent = "✕";
+          btnDel.onclick = () => deleteSectionSafe(idx);
+
+          rightControls.appendChild(btnUp);
+          rightControls.appendChild(btnDown);
+          rightControls.appendChild(btnDel);
+          outerRow.appendChild(rightControls);
+        }
+
+        container.appendChild(outerRow);
       });
 
       if (visibleCount === 0) {
@@ -2620,12 +2422,11 @@
     }
 
     /* ==========================================================================
-       BUSCADOR Y RESALTADO DE TEXTO
+       BUSCADOR Y RESALTADO
        ========================================================================== */
     function bindSearchInput() {
       const searchInput = document.getElementById("previewSearchInput");
       const clearBtn = document.getElementById("searchClearBtn");
-
       searchInput.addEventListener("input", (e) => {
         currentSearchQuery = e.target.value;
         clearBtn.classList.toggle("visible", currentSearchQuery.length > 0);
@@ -2643,9 +2444,7 @@
     }
 
     function toggleAllAccordions(expand) {
-      appState.sections.forEach((s) => {
-        s.isOpen = expand;
-      });
+      appState.sections.forEach((s) => { s.isOpen = expand; });
       renderPreviewAccordions();
       saveStateToStorage();
     }
@@ -2679,7 +2478,6 @@
       const container = document.createElement("div");
       container.innerHTML = html;
       const regex = new RegExp(`(${escapeRegExp(query)})`, "gi");
-
       function walkTextNodes(node) {
         if (node.nodeType === Node.TEXT_NODE) {
           if (regex.test(node.nodeValue)) {
@@ -2691,19 +2489,20 @@
           Array.from(node.childNodes).forEach(walkTextNodes);
         }
       }
-
       walkTextNodes(container);
       return container.innerHTML;
     }
 
     /* ==========================================================================
-       EXPORTACIÓN DE ARCHIVO HTML FINAL (AUTOCONTENIDO, SIN PANEL DE CONTROL)
+       EXPORTACIÓN HTML LIMPIO (SIN MODO EDICIÓN), PDF Y JSON (OPCIÓN A)
        ========================================================================== */
     function exportFinalHTML() {
       const c = { ...DEFAULT_COLORS, ...(appState.colors || {}) };
       const hasLogo = appState.logoType !== "none" && Boolean(appState.logoData);
       const showLogoGraphic = hasLogo && appState.logoVisible !== false;
       const hasDisclaimer = Boolean(appState.disclaimer && appState.disclaimer.trim());
+      const ht = appState.headerTypography || DEFAULT_STATE.headerTypography;
+      const st = appState.sectionTypography || DEFAULT_STATE.sectionTypography;
 
       let logoMarkup = "";
       if (showLogoGraphic) {
@@ -2717,43 +2516,20 @@
       const disclaimerBlockMarkup = (showLogoGraphic || hasDisclaimer)
         ? `<section class="logo-disclaimer-card">
             ${logoMarkup}
-            ${hasDisclaimer ? `<div class="doc-disclaimer-text" style="font-family:${escapeHTML(appState.headerTypography.disclaimer.fontFamily)};font-size:${Number(appState.headerTypography.disclaimer.size)}px">${escapeHTML(appState.disclaimer)}</div>` : ""}
+            ${hasDisclaimer ? `<div class="doc-disclaimer-text" style="font-family:${escapeHTML(ht.disclaimer.fontFamily)};font-size:${Number(ht.disclaimer.size)}px">${escapeHTML(appState.disclaimer)}</div>` : ""}
           </section>`
         : "";
 
       const sectionsDataJson = JSON.stringify(
-        appState.sections.map(s => ({
+        appState.sections.map((s) => ({
           title: s.title,
+          level: Math.max(0, Number(s.level) || 0),
           svgIcon: s.svgIcon || "",
           iconVisible: s.iconVisible !== false,
           content: s.content,
           isOpen: Boolean(s.isOpen)
         }))
       ).replace(/<\/script>/gi, "<\\/script>");
-
-      const sectionTypography = appState.sectionTypography || DEFAULT_STATE.sectionTypography;
-      const sectionFontFamily = escapeHTML(sectionTypography.fontFamily || "CIBFont Sans");
-      const sectionTitleSize = Number(sectionTypography.titleSize) || 17;
-      const sectionContentSize = Number(sectionTypography.contentSize) || 14.5;
-
-      const sectionsMarkup = appState.sections.map((section) => {
-        const isOpen = Boolean(section.isOpen);
-        const showIcon = section.iconVisible !== false;
-        const iconMarkup = !showIcon
-          ? ""
-          : (section.svgIcon && section.svgIcon.trim())
-            ? `<span class="accordion-custom-svg" aria-hidden="true">${section.svgIcon.trim()}</span>`
-            : `<span class="accordion-step-dot"></span>`;
-        return `<article class="accordion-item${isOpen ? " open" : ""}">
-          <div class="accordion-header-row">
-            <button type="button" class="accordion-trigger" aria-expanded="${isOpen ? "true" : "false"}" style="font-family:\"${sectionFontFamily}\", Arial, sans-serif;font-size:${sectionTitleSize}px">
-              <span class="accordion-title-wrap">${iconMarkup}<span>${escapeHTML(section.title || "")}</span></span>
-              <span class="accordion-chevron" aria-hidden="true">⌄</span>
-            </button>
-          </div>
-          <div class="accordion-panel" style="font-family:\"${sectionFontFamily}\", Arial, sans-serif;font-size:${sectionContentSize}px">${section.content || ""}</div>
-        </article>`;
-      }).join("\n");
 
       const standaloneHTML = `<!DOCTYPE html>
 <html lang="es">
@@ -2795,305 +2571,86 @@
       width: 100%;
       max-width: 920px;
       margin: 0 auto;
-      padding: 44px 20px 80px;
+      padding: 40px 20px 80px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
     }
-    .export-pdf-row {
-      display: flex;
-      justify-content: flex-end;
-      width: 100%;
-      margin-bottom: -12px;
-    }
+    .export-pdf-row { display: flex; justify-content: flex-end; width: 100%; }
     .export-pdf-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border: 0;
-      border-radius: 9px;
-      background: #2563eb;
-      color: #ffffff;
-      font: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px;
+      border: 1px solid rgba(100,116,139,0.55); border-radius: 8px;
+      background: transparent; color: var(--color-title); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .export-pdf-btn:hover { background: #1d4ed8; }
-    .export-pdf-btn:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.3); outline-offset: 2px; }
-    .doc-header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .doc-title {
-      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.18;
-      color: var(--color-title);
-    }
-    .doc-subtitle {
-      font-size: clamp(1rem, 1.5vw, 1.15rem);
-      color: var(--color-subtitle);
-      max-width: 720px;
-    }
+    .export-pdf-btn:hover { border-color: #2563eb; color: #2563eb; background: rgba(37,99,235,0.08); }
+    .doc-header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .doc-title { font-weight: 800; letter-spacing: -0.025em; line-height: 1.18; color: var(--color-title); }
+    .doc-subtitle { color: var(--color-subtitle); max-width: 720px; }
     .logo-disclaimer-card {
-      background-color: var(--color-disclaimer-bg);
-      border: 1px solid var(--color-disclaimer-border);
-      border-radius: 14px;
-      padding: 18px 22px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
+      background-color: var(--color-disclaimer-bg); border: 1px solid var(--color-disclaimer-border);
+      border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; gap: 18px;
     }
     .doc-logo-wrapper { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     .doc-logo-wrapper img, .doc-logo-wrapper svg { width: 100%; height: auto; border-radius: 8px; display: block; }
-    .doc-disclaimer-text { font-size: 0.925rem; line-height: 1.55; color: var(--color-disclaimer-text); white-space: pre-wrap; }
+    .doc-disclaimer-text { line-height: 1.55; color: var(--color-disclaimer-text); white-space: pre-wrap; }
     .search-section { display: flex; flex-direction: column; gap: 10px; }
     .search-bar-wrapper { position: relative; display: flex; align-items: center; }
     .search-icon { position: absolute; left: 16px; color: var(--color-subtitle); pointer-events: none; display: flex; }
     .search-input {
-      width: 100%;
-      padding: 14px 42px 14px 46px;
-      font-size: 1rem;
-      font-family: inherit;
-      background-color: var(--color-search-bg);
-      color: var(--color-search-text);
-      border: 2px solid var(--color-search-border);
-      border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      width: 100%; padding: 14px 42px 14px 46px; font-family: inherit;
+      background-color: var(--color-search-bg); color: var(--color-search-text);
+      border: 2px solid var(--color-search-border); border-radius: 12px;
     }
     .search-input:focus { outline: none; border-color: var(--color-accent); }
-    .search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
-    .search-input { appearance: none; -webkit-appearance: none; }
-    .search-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      color: var(--color-subtitle);
-      padding: 0 4px;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--color-accent);
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.84rem;
-    }
+    .search-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: var(--color-subtitle); padding: 0 4px; }
+    .link-btn { background: none; border: none; color: var(--color-accent); font-weight: 600; cursor: pointer; font-size: 0.84rem; }
     .link-btn:hover { text-decoration: underline; }
     .accordions-list { display: flex; flex-direction: column; gap: 12px; }
-    .accordion-item {
-      border: 1px solid var(--color-accordion-border);
-      border-radius: 12px;
-      overflow: hidden;
-      background-color: var(--color-card-bg);
-    }
+    .accordion-item { border: 1px solid var(--color-accordion-border); border-radius: 12px; overflow: hidden; background-color: var(--color-card-bg); }
+    .accordion-top-copy-strip { display: flex; justify-content: flex-end; gap: 6px; padding: 4px 14px 0; background-color: var(--color-accordion-header-bg); }
+    .copy-text-pill { background: transparent; border: none; color: var(--color-accordion-title); opacity: 0.7; font-family: Arial, sans-serif; font-size: 10px; font-weight: 600; cursor: pointer; padding: 1px 4px; }
+    .copy-text-pill:hover { opacity: 1; color: #2563eb; text-decoration: underline; }
     .accordion-trigger {
-      width: 100%;
-      text-align: left;
-      background-color: var(--color-accordion-header-bg);
-      color: var(--color-accordion-title);
-      border: none;
-      padding: 16px 20px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      width: 100%; text-align: left; background-color: var(--color-accordion-header-bg);
+      color: var(--color-accordion-title); border: none; padding: 4px 18px 14px;
+      font-weight: 700; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
     .accordion-trigger:hover { background-color: var(--color-accordion-header-hover); }
-
-    .accordion-header-row { position: relative; display: flex; align-items: stretch; background-color: var(--color-accordion-header-bg); }
-    .accordion-header-row .accordion-trigger { padding-right: 140px; position: relative; }
-    .accordion-header-row .accordion-chevron { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
-    .accordion-item.open .accordion-header-row .accordion-chevron { transform: translateY(-50%) rotate(180deg); }
-    .accordion-copy-btn {
-      position: absolute; z-index: 2; right: 60px; top: 50%; transform: translateY(-50%);
-      width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid var(--color-accordion-border); border-radius: 7px; background: rgba(0,0,0,0.04);
-      color: var(--color-accordion-title); cursor: pointer; padding: 0;
-    }
-    .accordion-copy-btn:hover { background: rgba(37,99,235,0.12); border-color: var(--color-accent); }
-    .accordion-copy-btn svg { width: 15px; height: 15px; display: block; }
-    .accordion-copy-plain-btn { right: 96px; }
-    .accordion-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .accordion-custom-svg {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      color: var(--color-accent);
-    }
-    .accordion-custom-svg svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .accordion-step-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background-color: var(--color-accent);
-      flex-shrink: 0;
-    }
-    .accordion-chevron {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: rgba(0,0,0,0.04);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.2s ease;
-    }
+    .accordion-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .accordion-custom-svg { display: inline-flex; width: 24px; height: 24px; flex-shrink: 0; color: var(--color-accent); }
+    .accordion-custom-svg svg { width: 100%; height: 100%; display: block; }
+    .accordion-step-dot { width: 9px; height: 9px; border-radius: 50%; background-color: var(--color-accent); flex-shrink: 0; }
+    .accordion-chevron { width: 28px; height: 28px; border-radius: 8px; background: rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease; }
     .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
-    .accordion-panel {
-      display: none;
-      background-color: var(--color-accordion-body-bg);
-      color: var(--color-accordion-body-text);
-      padding: 18px 22px 20px;
-      border-top: 1px solid var(--color-accordion-border);
-      font-size: 0.97rem;
-      line-height: 1.65;
-    }
+    .accordion-panel { display: none; background-color: var(--color-accordion-body-bg); color: var(--color-accordion-body-text); padding: 16px 20px 18px; border-top: 1px solid var(--color-accordion-border); line-height: 1.65; }
     .accordion-item.open .accordion-panel { display: block; }
     .accordion-panel p { margin-bottom: 10px; }
     .accordion-panel p:last-child { margin-bottom: 0; }
     .accordion-panel ul, .accordion-panel ol { padding-left: 22px; margin: 8px 0; }
-    mark.search-highlight {
-      background-color: var(--color-highlight-bg);
-      color: var(--color-highlight-text);
-      padding: 1px 3px;
-      border-radius: 4px;
-    }
-    @page {
-      size: auto;
-      margin: 14mm;
-    }
+    mark.search-highlight { background-color: var(--color-highlight-bg); color: var(--color-highlight-text); padding: 1px 3px; border-radius: 4px; }
     @media print {
-      *,
-      *::before,
-      *::after {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-
-      html,
-      body {
-        width: 100% !important;
-        height: auto !important;
-        overflow: visible !important;
-        background: var(--color-page-bg) !important;
-      }
-
-      body {
-        color: var(--color-title) !important;
-      }
-
-      .container {
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 auto !important;
-        padding: 0 !important;
-        gap: 16px !important;
-      }
-
-      .export-pdf-row,
-      .accordion-copy-btn,
-      .search-section {
-        display: none !important;
-      }
-
-      .doc-header,
-      .logo-disclaimer-card,
-      .accordion-item,
-      .accordion-header-row,
-      .accordion-trigger,
-      .accordion-panel {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-
-      .logo-disclaimer-card {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        text-align: left !important;
-        background-color: var(--color-disclaimer-bg) !important;
-        border-color: var(--color-disclaimer-border) !important;
-      }
-
-      .doc-logo-wrapper { flex: 0 0 auto !important; }
-
-      .accordion-item {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        overflow: visible !important;
-        background-color: var(--color-card-bg) !important;
-        border-color: var(--color-accordion-border) !important;
-      }
-
-      .accordion-header-row,
-      .accordion-trigger {
-        background-color: var(--color-accordion-header-bg) !important;
-        color: var(--color-accordion-title) !important;
-      }
-
-      .accordion-panel {
-        display: block !important;
-        height: auto !important;
-        overflow: visible !important;
-        background-color: var(--color-accordion-body-bg) !important;
-        color: var(--color-accordion-body-text) !important;
-        border-top-color: var(--color-accordion-border) !important;
-      }
-
-      .accordion-chevron { display: none !important; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .export-pdf-row, .search-section, .accordion-top-copy-strip { display: none !important; }
+      .accordion-item { break-inside: avoid; page-break-inside: avoid; }
+      .accordion-panel { display: block !important; }
     }
-    @media (max-width: 640px) {
-      .logo-disclaimer-card { flex-direction: column; text-align: center; }
-    }
+    @media (max-width: 640px) { .logo-disclaimer-card { flex-direction: column; text-align: center; } }
   </style>
 </head>
 <body>
   <main class="container">
     <div class="export-pdf-row">
-      <button type="button" class="export-pdf-btn" id="exportPdfButton" onclick="exportFinalPDF()" aria-label="Exportar a PDF">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <path d="M12 18v-6"></path>
-          <polyline points="9 15 12 18 15 15"></polyline>
-        </svg>
-        <span>Exportar a PDF</span>
-      </button>
+      <button type="button" class="export-pdf-btn" onclick="window.print()">Exportar a PDF</button>
     </div>
     <header class="doc-header">
-      <h1 class="doc-title" style="font-family:${escapeHTML(appState.headerTypography.title.fontFamily)};font-size:${Number(appState.headerTypography.title.size)}px">${escapeHTML(appState.title)}</h1>
-      ${appState.subtitle ? `<p class="doc-subtitle" style="font-family:${escapeHTML(appState.headerTypography.subtitle.fontFamily)};font-size:${Number(appState.headerTypography.subtitle.size)}px">${escapeHTML(appState.subtitle)}</p>` : ""}
+      <h1 class="doc-title" style="font-family:${escapeHTML(ht.title.fontFamily)};font-size:${Number(ht.title.size)}px">${escapeHTML(appState.title || "Título")}</h1>
+      ${appState.subtitle ? `<p class="doc-subtitle" style="font-family:${escapeHTML(ht.subtitle.fontFamily)};font-size:${Number(ht.subtitle.size)}px">${escapeHTML(appState.subtitle)}</p>` : ""}
     </header>
     ${disclaimerBlockMarkup}
     <section class="search-section">
       <div class="search-bar-wrapper">
         <span class="search-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
-        <input type="search" id="searchInput" class="search-input" placeholder="${escapeHTML(appState.searchPlaceholder || "Buscar...")}" style="font-family:${escapeHTML(appState.headerTypography.search.fontFamily)};font-size:${Number(appState.headerTypography.search.size)}px" />
+        <input type="search" id="searchInput" class="search-input" placeholder="${escapeHTML(appState.searchPlaceholder || "Buscar...")}" style="font-family:${escapeHTML(ht.search.fontFamily)};font-size:${Number(ht.search.size)}px" />
       </div>
       <div class="search-meta">
         <span id="statusText"></span>
@@ -3104,10 +2661,13 @@
         </div>
       </div>
     </section>
-    <section class="accordions-list" id="accordionsList">${sectionsMarkup}</section>
+    <section class="accordions-list" id="accordionsList"></section>
   </main>
   <script>
     const SECTIONS = ${sectionsDataJson};
+    const SEC_FONT = ${JSON.stringify(String(st.fontFamily || "CIBFont Sans"))};
+    const SEC_TITLE_SZ = ${Number(st.titleSize) || 17};
+    const SEC_BODY_SZ = ${Number(st.contentSize) || 14.5};
     let query = "";
     function stripHtml(h) { const d = document.createElement("div"); d.innerHTML = h; return d.textContent || ""; }
     function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
@@ -3142,148 +2702,53 @@
         const open = q ? true : sec.isOpen;
         const art = document.createElement("article");
         art.className = "accordion-item" + (open ? " open" : "");
+        art.style.marginLeft = ((Number(sec.level) || 0) * 24) + "px";
+
+        const strip = document.createElement("div");
+        strip.className = "accordion-top-copy-strip";
+        const bPlain = document.createElement("button");
+        bPlain.type = "button";
+        bPlain.className = "copy-text-pill";
+        bPlain.textContent = "Copiar texto";
+        bPlain.onclick = () => navigator.clipboard?.writeText((sec.title || "") + "\\n\\n" + stripHtml(sec.content || ""));
+        const bHtml = document.createElement("button");
+        bHtml.type = "button";
+        bHtml.className = "copy-text-pill";
+        bHtml.textContent = "Copiar HTML";
+        bHtml.onclick = () => navigator.clipboard?.writeText("<h2>" + esc(sec.title || "") + "</h2>\\n" + (sec.content || ""));
+        strip.appendChild(bPlain);
+        strip.appendChild(bHtml);
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "accordion-trigger";
-        btn.style.fontFamily = ${JSON.stringify((appState.sectionTypography && appState.sectionTypography.fontFamily) || "CIBFont Sans") } + ", Arial, sans-serif";
-        btn.style.fontSize = ${Number((appState.sectionTypography && appState.sectionTypography.titleSize) || 17)} + "px";
+        btn.style.fontFamily = '"' + SEC_FONT + '", Arial, sans-serif';
+        btn.style.fontSize = SEC_TITLE_SZ + "px";
         btn.setAttribute("aria-expanded", open ? "true" : "false");
-        const showIcon = sec.iconVisible !== false;
-        const iconLead = !showIcon
-          ? ""
-          : (sec.svgIcon && sec.svgIcon.trim())
-            ? '<span class="accordion-custom-svg" aria-hidden="true">' + sec.svgIcon.trim() + '</span>'
-            : '<span class="accordion-step-dot"></span>';
-        btn.innerHTML = '<span class="accordion-title-wrap">' + iconLead + '<span>' + highlightText(sec.title || "", rawQ) + '</span></span><span class="accordion-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>';
+        const iconLead = (sec.iconVisible === false) ? "" : ((sec.svgIcon && sec.svgIcon.trim()) ? '<span class="accordion-custom-svg" aria-hidden="true">' + sec.svgIcon.trim() + '</span>' : '<span class="accordion-step-dot"></span>');
+        btn.innerHTML = '<span class="accordion-title-wrap">' + iconLead + '<span>' + highlightText(sec.title || "", rawQ) + '</span></span><span class="accordion-chevron" aria-hidden="true">⌄</span>';
         btn.addEventListener("click", () => {
           const next = !art.classList.contains("open");
           art.classList.toggle("open", next);
           btn.setAttribute("aria-expanded", next ? "true" : "false");
           SECTIONS[idx].isOpen = next;
         });
+
         const panel = document.createElement("div");
         panel.className = "accordion-panel";
-        panel.style.fontFamily = ${JSON.stringify((appState.sectionTypography && appState.sectionTypography.fontFamily) || "CIBFont Sans") } + ", Arial, sans-serif";
-        panel.style.fontSize = ${Number((appState.sectionTypography && appState.sectionTypography.contentSize) || 14.5)} + "px";
+        panel.style.fontFamily = '"' + SEC_FONT + '", Arial, sans-serif';
+        panel.style.fontSize = SEC_BODY_SZ + "px";
         panel.innerHTML = highlightHtml(sec.content || "", rawQ);
-        const headerRow = document.createElement("div");
-        headerRow.className = "accordion-header-row";
-        headerRow.appendChild(btn);
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "accordion-copy-btn";
-        copyBtn.title = "Copiar contenido HTML";
-        copyBtn.setAttribute("aria-label", "Copiar contenido HTML de esta sección");
-        copyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>';
-        copyBtn.addEventListener("click", (event) => {
-          event.stopPropagation();
-          copyHtmlToClipboard('<h2>' + esc(sec.title || "Sección sin título") + '</h2>\\n' + (sec.content || ""), copyBtn);
-        });
-        headerRow.appendChild(copyBtn);
-        const plainCopyBtn = document.createElement("button");
-        plainCopyBtn.type = "button";
-        plainCopyBtn.className = "accordion-copy-btn accordion-copy-plain-btn";
-        plainCopyBtn.title = "Copiar texto sin formato";
-        plainCopyBtn.setAttribute("aria-label", "Copiar texto sin formato de esta sección");
-        plainCopyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy preview-icon" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
-        plainCopyBtn.addEventListener("click", (event) => {
-          event.stopPropagation();
-          copyPlainText((sec.title || "Sección sin título") + '\\n\\n' + stripHtml(sec.content || ""), plainCopyBtn);
-        });
-        headerRow.appendChild(plainCopyBtn);
-        art.appendChild(headerRow);
+
+        art.appendChild(strip);
+        art.appendChild(btn);
         art.appendChild(panel);
         list.appendChild(art);
       });
       status.textContent = q ? ("Mostrando " + count + " de " + SECTIONS.length + " secciones") : ("Total: " + SECTIONS.length + " secciones");
     }
-    async function copyHtmlToClipboard(html, button) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(html);
-        } else {
-          const textarea = document.createElement("textarea");
-          textarea.value = html;
-          textarea.setAttribute("readonly", "");
-          textarea.style.position = "fixed";
-          textarea.style.opacity = "0";
-          document.body.appendChild(textarea);
-          textarea.select();
-          const copied = document.execCommand("copy");
-          textarea.remove();
-          if (!copied) throw new Error("copy failed");
-        }
-        button.title = "Contenido HTML copiado";
-        button.setAttribute("aria-label", "Contenido HTML copiado");
-        setTimeout(() => {
-          button.title = "Copiar contenido HTML";
-          button.setAttribute("aria-label", "Copiar contenido HTML de esta sección");
-        }, 1600);
-      } catch (error) {
-        button.title = "No se pudo copiar";
-      }
-    }
-
-    function stripHtmlWithLineBreaks(html) {
-      const root = document.createElement("div"); root.innerHTML = html || "";
-      const blocks = new Set(["ADDRESS","ARTICLE","BLOCKQUOTE","DIV","DL","DT","DD","H1","H2","H3","H4","H5","H6","LI","OL","P","PRE","SECTION","TABLE","TR"]);
-      const newline = String.fromCharCode(10);
-      function walk(node) {
-        if (node.nodeType === 3) return node.nodeValue || "";
-        if (node.nodeType !== 1) return "";
-        if (node.tagName === "BR") return newline;
-        let out = ""; node.childNodes.forEach(child => out += walk(child));
-        if (blocks.has(node.tagName)) out += newline;
-        return out;
-      }
-      return walk(root).split(newline).map(line => line.replace(/[ \\t]+$/, "")).join(newline).trim();
-    }
-    async function copyPlainText(text, button) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
-        else {
-          const area = document.createElement("textarea"); area.value = text; area.setAttribute("readonly", "");
-          area.style.position = "fixed"; area.style.opacity = "0"; document.body.appendChild(area); area.select();
-          const ok = document.execCommand("copy"); area.remove(); if (!ok) throw new Error("copy failed");
-        }
-        button.title = "Texto copiado";
-        setTimeout(() => { button.title = "Copiar texto sin formato"; }, 1600);
-      } catch (error) { button.title = "No se pudo copiar"; }
-    }
-
     function setAll(v) { SECTIONS.forEach(s => s.isOpen = v); render(); }
     document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(); });
-
-    function exportFinalPDF() {
-      const previousQuery = query;
-      const searchInput = document.getElementById("searchInput");
-      const previousSearchValue = searchInput ? searchInput.value : "";
-
-      query = "";
-      if (searchInput) searchInput.value = "";
-      render();
-
-      let restored = false;
-      const restoreView = () => {
-        if (restored) return;
-        restored = true;
-        query = previousQuery;
-        if (searchInput) searchInput.value = previousSearchValue;
-        render();
-        window.removeEventListener("afterprint", restoreView);
-      };
-
-      window.addEventListener("afterprint", restoreView, { once: true });
-      window.setTimeout(() => {
-        try {
-          window.print();
-        } catch (error) {
-          restoreView();
-          window.alert("No se pudo abrir el diálogo de impresión. Intenta usar Ctrl+P o Cmd+P.");
-        }
-      }, 150);
-    }
-
     render();
   <\/script>
 </body>
@@ -3295,28 +2760,23 @@
 
     function exportFinalPDF() {
       const previousStates = appState.sections.map((s) => Boolean(s.isOpen));
-      appState.sections.forEach((s) => {
-        s.isOpen = true;
-      });
+      appState.sections.forEach((s) => { s.isOpen = true; });
       renderPreviewAccordions();
       showToast("Preparando vista para guardar como PDF...");
 
       const restoreAccordions = () => {
-        appState.sections.forEach((s, idx) => {
-          s.isOpen = previousStates[idx];
-        });
+        appState.sections.forEach((s, idx) => { s.isOpen = previousStates[idx]; });
         renderPreviewAccordions();
         window.removeEventListener("afterprint", restoreAccordions);
       };
 
       window.addEventListener("afterprint", restoreAccordions);
-
       setTimeout(() => {
         try {
           window.print();
         } catch (err) {
           restoreAccordions();
-          showToast("No se pudo abrir el diálogo de PDF");
+          showToast("No se pudo abrir el diálogo de PDF", true);
         }
       }, 150);
     }
@@ -3340,9 +2800,9 @@
               ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
               ...parsed,
               panelTheme: parsed.panelTheme === "light" ? "light" : "dark",
+              editMode: parsed.editMode !== false,
               colors: { ...DEFAULT_COLORS, ...(parsed.colors || {}) },
               logoVisible: parsed.logoVisible !== false,
-              fontFamily: parsed.fontFamily || "CIBFont Sans",
               sectionTypography: { ...DEFAULT_STATE.sectionTypography, ...(parsed.sectionTypography || {}) },
               headerTypography: {
                 ...DEFAULT_STATE.headerTypography,
@@ -3352,20 +2812,24 @@
                 disclaimer: { ...DEFAULT_STATE.headerTypography.disclaimer, ...(parsed.headerTypography?.disclaimer || {}) },
                 search: { ...DEFAULT_STATE.headerTypography.search, ...(parsed.headerTypography?.search || {}) }
               },
-              sections: Array.isArray(parsed.sections) ? parsed.sections.map(normalizeSectionTypography) : []
+              sections: Array.isArray(parsed.sections) ? parsed.sections.map(normalizeSection) : []
             };
+            activeFontPopoverKey = null;
+            logoDrawerOpen = false;
+            placeholderDrawerOpen = false;
+            openSectionSvgDrawers.clear();
+            rawHtmlSections.clear();
+
             applyPanelTheme();
-            bindHeaderInputs();
-            bindTypographyControls();
-            renderSectionsEditor();
             renderColorsControls();
             applyAllColorsToCSS();
+            applyEditModeUI();
             renderPreviewHeader();
             renderPreviewAccordions();
             saveStateToStorage();
-            showToast("Proyecto JSON cargado correctamente");
+            showToast("Proyecto JSON cargado (estado reemplazado)");
           } catch (err) {
-            showToast("Error: archivo JSON inválido");
+            showToast("Error: archivo JSON inválido", true);
           }
           input.value = "";
         };
@@ -3377,14 +2841,11 @@
       const blob = new Blob(["\uFEFF", content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-
       link.href = url;
       link.download = filename;
       link.style.display = "none";
       link.rel = "noopener";
-
       document.body.appendChild(link);
-
       try {
         link.click();
       } finally {
@@ -3394,14 +2855,15 @@
     }
 
     let toastTimer = null;
-    function showToast(message) {
+    function showToast(message, isError = false) {
       const toast = document.getElementById("toastNotification");
       toast.textContent = message;
+      toast.classList.toggle("error", Boolean(isError));
       toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove("show");
-      }, 2400);
+      }, 3200);
     }
   </script>
 </body>
