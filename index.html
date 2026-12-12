@@ -850,12 +850,12 @@
       gap: 12px;
     }
 
-    .section-row-outer { display:flex; align-items:flex-start; gap:4px; box-sizing:border-box; min-width:0; position:relative; transition:none; }
+    .section-row-outer { display:flex; align-items:flex-start; gap:6px; box-sizing:border-box; min-width:0; position:relative; transition:none; }
     .section-row-outer.is-editing { display:grid; grid-template-columns:22px minmax(0,1fr) 22px; align-items:start; gap:6px; }
     .section-row-outer > .accordion-item { flex:1 1 auto; width:100%; min-width:0; box-sizing:border-box; }
     .section-row-outer.is-editing > .accordion-item { grid-column:2; flex:initial; width:100%; }
 
-    .section-indent-controls { display:flex; flex-direction:column; gap:3px; padding-top:10px; min-width:0; width:22px; grid-column:1; position:static; left:auto; top:auto; z-index:auto; }
+    .section-indent-controls { display:flex; flex-direction:column; gap:3px; padding-top:10px; min-width:0; width:22px; flex-shrink:0; grid-column:1; position:static; left:auto; top:auto; z-index:auto; }
 
     .indent-arrow-btn {
       width: 22px;
@@ -871,11 +871,19 @@
       align-items: center;
       justify-content: center;
       line-height: 1;
+      transition: transform 0.2s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .indent-arrow-btn:hover {
+    .indent-arrow-btn:hover:not(:disabled) {
       border-color: #2563eb;
       color: #2563eb;
+    }
+
+    .children-collapse-btn svg {
+      transition: transform 0.2s ease;
+    }
+    .children-collapse-btn.all-open svg {
+      transform: rotate(180deg);
     }
 
     .accordion-item {
@@ -1307,6 +1315,7 @@
       .accordion-icon-subtools,
       .font-trigger-btn,
       .font-popover,
+      .add-section-inline-btn,
       .add-section-bottom-btn {
         display: none !important;
       }
@@ -1466,6 +1475,7 @@
       "arrow-down": `<path d="m6 9 6 6 6-6"/>`,
       "arrow-left": `<path d="m15 18-6-6 6-6"/>`,
       "arrow-right": `<path d="m9 18 6-6-6-6"/>`,
+      "chevrons-down": `<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>`,
       "trash-2": `<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/>`,
       "type": `<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>`,
       "list-ordered": `<line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-1.5 2-3 0-.7-.5-1-1-1s-1 .3-1 .8"/>`,
@@ -1568,6 +1578,7 @@
           title: "Outlook - Resumir mis correos del día",
           content: "<p>Actúa como mi asistente de productividad. Resume los correos que he recibido hoy y organiza la información en estas categorías:</p><ol><li><b>Urgentes:</b> requieren atención inmediata.</li><li><b>Pendientes:</b> necesitan una respuesta o acción de mi parte.</li><li><b>Informativos:</b> solo requieren lectura.</li><li><b>Reuniones:</b> invitaciones o cambios de agenda.</li></ol><p>Para cada correo relevante, indica el remitente, el asunto y la acción recomendada. No inventes información. Si no tienes acceso a mis correos, indícame cómo puedo proporcionártelos.</p>",
           isOpen: true,
+          childrenCollapsed: false,
           level: 0,
           iconVisible: true,
           svgIcon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot-message-square preview-icon\"><path d=\"M12 6V2H8\"/><path d=\"M15 11v2\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z\"/><path d=\"M9 11v2\"/></svg>",
@@ -1584,6 +1595,7 @@
           svgIcon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot-message-square preview-icon\"><path d=\"M12 6V2H8\"/><path d=\"M15 11v2\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z\"/><path d=\"M9 11v2\"/></svg>",
           content: "<p>Describe aquí los pasos clave, responsables o criterios de esta sección. Usa los botones <b>Negrita</b> o <i>Cursiva</i> arriba para resaltar puntos importantes.</p>",
           isOpen: false,
+          childrenCollapsed: false,
           titleFontFamily: "CIBFont Sans",
           titleFontSize: 17,
           contentFontFamily: "CIBFont Sans",
@@ -1636,6 +1648,7 @@
       return {
         ...section,
         level: Math.max(0, Number(section.level) || 0),
+        childrenCollapsed: Boolean(section.childrenCollapsed),
         iconVisible: section.iconVisible !== false,
         titleFontFamily: section.titleFontFamily || "CIBFont Sans",
         titleFontSize: Number(section.titleFontSize) || 17,
@@ -2127,6 +2140,28 @@
       return (Math.max(0, Number(next.level) || 0)) > baseLevel;
     }
 
+    function isSectionHiddenByAncestor(index) {
+      const currentLevel = Math.max(0, Number(appState.sections[index]?.level) || 0);
+      if (currentLevel === 0) return false;
+      let minSeenLevel = currentLevel;
+      for (let i = index - 1; i >= 0; i--) {
+        const lvl = Math.max(0, Number(appState.sections[i].level) || 0);
+        if (lvl < minSeenLevel) {
+          minSeenLevel = lvl;
+          if (appState.sections[i].childrenCollapsed) return true;
+          if (lvl === 0) break;
+        }
+      }
+      return false;
+    }
+
+    function toggleDescendantsVisibility(index) {
+      if (!hasDirectChildren(index)) return;
+      appState.sections[index].childrenCollapsed = !Boolean(appState.sections[index].childrenCollapsed);
+      renderPreviewAccordions();
+      saveStateToStorage();
+    }
+
     function canIndentSectionRight(index) {
       const current = appState.sections[index];
       if (!current) return false;
@@ -2151,7 +2186,10 @@
         }
       }
       if (!hasValidParent) return;
-      current.level = currentLevel + 1;
+      const subEnd = getSubtreeEndIndex(index);
+      for (let i = index; i <= subEnd; i++) {
+        appState.sections[i].level = Math.max(0, Number(appState.sections[i].level) || 0) + 1;
+      }
       renderPreviewAccordions();
       saveStateToStorage();
     }
@@ -2161,9 +2199,38 @@
       if (!current) return;
       const currentLevel = Math.max(0, Number(current.level) || 0);
       if (currentLevel <= 0) return;
-      current.level = currentLevel - 1;
+      const subEnd = getSubtreeEndIndex(index);
+      for (let i = index; i <= subEnd; i++) {
+        const lvl = Math.max(0, Number(appState.sections[i].level) || 0);
+        appState.sections[i].level = Math.max(0, lvl - 1);
+      }
       renderPreviewAccordions();
       saveStateToStorage();
+    }
+
+    function findPreviousSiblingStart(index) {
+      const currentLevel = Math.max(0, Number(appState.sections[index]?.level) || 0);
+      for (let i = index - 1; i >= 0; i--) {
+        const lvl = Math.max(0, Number(appState.sections[i].level) || 0);
+        if (lvl === currentLevel) return i;
+        if (lvl < currentLevel) return -1;
+      }
+      return -1;
+    }
+
+    function canMoveSectionUp(index) {
+      if (index <= 0) return false;
+      const currentLevel = Math.max(0, Number(appState.sections[index]?.level) || 0);
+      if (currentLevel === 0) return true;
+      return findPreviousSiblingStart(index) !== -1;
+    }
+
+    function canMoveSectionDown(index) {
+      const subEnd = getSubtreeEndIndex(index);
+      if (subEnd >= appState.sections.length - 1) return false;
+      const currentLevel = Math.max(0, Number(appState.sections[index]?.level) || 0);
+      const nextLevel = Math.max(0, Number(appState.sections[subEnd + 1]?.level) || 0);
+      return nextLevel >= currentLevel;
     }
 
     function moveSectionBlock(index, direction) {
@@ -2172,13 +2239,14 @@
       const block = appState.sections.slice(blockStart, blockEnd + 1);
 
       if (direction === -1) {
-        if (blockStart === 0) return;
-        const targetIndex = blockStart - 1;
+        if (!canMoveSectionUp(index)) return;
+        const prevSibling = findPreviousSiblingStart(index);
+        const targetIndex = prevSibling !== -1 ? prevSibling : 0;
         const remaining = appState.sections.filter((_, idx) => idx < blockStart || idx > blockEnd);
         remaining.splice(targetIndex, 0, ...block);
         appState.sections = remaining;
       } else if (direction === 1) {
-        if (blockEnd >= appState.sections.length - 1) return;
+        if (!canMoveSectionDown(index)) return;
         const targetStart = blockEnd + 1;
         const targetEnd = getSubtreeEndIndex(targetStart);
         const insertAfterCount = (targetEnd - targetStart) + 1;
@@ -2212,6 +2280,9 @@
       const base = Number.isInteger(afterIndex) ? appState.sections[afterIndex] : null;
       const insertAt = Number.isInteger(afterIndex) ? afterIndex + 1 : appState.sections.length;
       const nextNum = appState.sections.length + 1;
+      if (base && base.childrenCollapsed) {
+        base.childrenCollapsed = false;
+      }
       appState.sections.splice(insertAt, 0, {
         id: "sec-" + Date.now() + "-" + Math.random().toString(16).slice(2,6),
         title: `${nextNum}. Nueva Sección de Proceso`,
@@ -2221,6 +2292,7 @@
         svgIcon: "",
         content: "<p>Describe aquí los pasos clave, responsables o criterios de esta sección.</p>",
         isOpen: true,
+        childrenCollapsed: false,
         titleFontFamily: "CIBFont Sans",
         titleFontSize: 17,
         contentFontFamily: "CIBFont Sans",
@@ -2409,6 +2481,8 @@
       let visibleCount = 0;
 
       appState.sections.forEach((sec, idx) => {
+        if (!query && isSectionHiddenByAncestor(idx)) return;
+
         const plainTitle = (sec.title || "").toLowerCase();
         const plainBody = stripHtml(sec.content || "").toLowerCase();
         const matches = !query || plainTitle.includes(query) || plainBody.includes(query);
@@ -2417,6 +2491,7 @@
 
         const level = Math.max(0, Number(sec.level) || 0);
         const shouldOpen = query ? true : Boolean(sec.isOpen);
+        const hasChildren = hasDirectChildren(idx);
 
         const outerRow = document.createElement("div");
         outerRow.className = "section-row-outer" + (isEdit ? " is-editing" : "");
@@ -2424,28 +2499,44 @@
         outerRow.style.marginLeft = `${level * 24}px`;
         outerRow.style.width = `calc(100% - ${level * 24}px)`;
 
-        if (isEdit) {
+        if (isEdit || hasChildren) {
           const indentBox = document.createElement("div");
           indentBox.className = "section-indent-controls";
 
-          const btnLeft = document.createElement("button");
-          btnLeft.type = "button";
-          btnLeft.className = "indent-arrow-btn";
-          btnLeft.title = "Disminuir indentación";
-          btnLeft.disabled = level <= 0;
-          btnLeft.innerHTML = lucide("arrow-left",13);
-          btnLeft.onclick = () => indentSectionLeft(idx);
+          if (isEdit) {
+            const btnLeft = document.createElement("button");
+            btnLeft.type = "button";
+            btnLeft.className = "indent-arrow-btn";
+            btnLeft.title = "Disminuir indentación (con hijos)";
+            btnLeft.disabled = level <= 0;
+            btnLeft.innerHTML = lucide("arrow-left",13);
+            btnLeft.onclick = () => indentSectionLeft(idx);
 
-          const btnRight = document.createElement("button");
-          btnRight.type = "button";
-          btnRight.className = "indent-arrow-btn";
-          btnRight.title = "Indentar dentro de sección padre";
-          btnRight.disabled = !canIndentSectionRight(idx);
-          btnRight.innerHTML = lucide("arrow-right",13);
-          btnRight.onclick = () => indentSectionRight(idx);
+            const btnRight = document.createElement("button");
+            btnRight.type = "button";
+            btnRight.className = "indent-arrow-btn";
+            btnRight.title = "Indentar dentro de sección padre (con hijos)";
+            btnRight.disabled = !canIndentSectionRight(idx);
+            btnRight.innerHTML = lucide("arrow-right",13);
+            btnRight.onclick = () => indentSectionRight(idx);
 
-          indentBox.appendChild(btnLeft);
-          indentBox.appendChild(btnRight);
+            indentBox.appendChild(btnLeft);
+            indentBox.appendChild(btnRight);
+          }
+
+          if (hasChildren) {
+            const childrenVisible = !Boolean(sec.childrenCollapsed);
+            const btnToggleChildren = document.createElement("button");
+            btnToggleChildren.type = "button";
+            btnToggleChildren.className = "indent-arrow-btn children-collapse-btn" + (childrenVisible ? " all-open" : "");
+            btnToggleChildren.title = childrenVisible ? "Ocultar hijos y subniveles" : "Mostrar hijos y subniveles";
+            btnToggleChildren.setAttribute("aria-label", btnToggleChildren.title);
+            btnToggleChildren.setAttribute("aria-expanded", String(childrenVisible));
+            btnToggleChildren.innerHTML = lucide("chevrons-down", 13);
+            btnToggleChildren.onclick = () => toggleDescendantsVisibility(idx);
+            indentBox.appendChild(btnToggleChildren);
+          }
+
           outerRow.appendChild(indentBox);
         }
 
@@ -2773,12 +2864,11 @@
           const rightControls = document.createElement("div");
           rightControls.className = "section-outer-right-controls";
 
-          const subEnd = getSubtreeEndIndex(idx);
           const btnUp = document.createElement("button");
           btnUp.type = "button";
           btnUp.className = "outer-action-btn";
           btnUp.title = "Subir bloque";
-          btnUp.disabled = idx === 0;
+          btnUp.disabled = !canMoveSectionUp(idx);
           btnUp.textContent = "↑";
           btnUp.onclick = () => moveSectionBlock(idx, -1);
 
@@ -2786,7 +2876,7 @@
           btnDown.type = "button";
           btnDown.className = "outer-action-btn";
           btnDown.title = "Bajar bloque";
-          btnDown.disabled = subEnd >= appState.sections.length - 1;
+          btnDown.disabled = !canMoveSectionDown(idx);
           btnDown.textContent = "↓";
           btnDown.onclick = () => moveSectionBlock(idx, 1);
 
@@ -2852,7 +2942,10 @@
     }
 
     function toggleAllAccordions(expand) {
-      appState.sections.forEach((s) => { s.isOpen = expand; });
+      appState.sections.forEach((s) => {
+        s.isOpen = expand;
+        if (expand) s.childrenCollapsed = false;
+      });
       renderPreviewAccordions();
       saveStateToStorage();
     }
@@ -2934,7 +3027,8 @@
           iconColor: s.iconColor || "",
           bodyVisible: s.bodyVisible !== false,
           content: s.content,
-          isOpen: Boolean(s.isOpen)
+          isOpen: Boolean(s.isOpen),
+          childrenCollapsed: Boolean(s.childrenCollapsed)
         }))
       ).replace(/<\/script>/gi, "<\\/script>");
 
@@ -3013,7 +3107,17 @@
     .link-btn { background: none; border: none; color: var(--color-accent); font-weight: 600; cursor: pointer; font-size: 0.84rem; }
     .link-btn:hover { text-decoration: underline; }
     .accordions-list { display: flex; flex-direction: column; gap: 12px; }
-    .accordion-item { border: 1px solid var(--color-accordion-border); border-radius: 12px; overflow: hidden; background-color: var(--color-card-bg); }
+    .section-row-outer { display: flex; align-items: flex-start; gap: 6px; box-sizing: border-box; min-width: 0; }
+    .section-left-controls { display: flex; flex-direction: column; gap: 3px; padding-top: 10px; width: 22px; flex-shrink: 0; }
+    .children-collapse-btn {
+      width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(100,116,139,0.45);
+      background: rgba(255,255,255,0.85); color: #111827; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .children-collapse-btn:hover { border-color: #2563eb; color: #2563eb; }
+    .children-collapse-btn svg { transition: transform 0.2s ease; }
+    .children-collapse-btn.all-open svg { transform: rotate(180deg); }
+    .accordion-item { flex: 1; min-width: 0; border: 1px solid var(--color-accordion-border); border-radius: 12px; overflow: hidden; background-color: var(--color-card-bg); }
     .accordion-top-copy-strip { display: flex; justify-content: flex-end; gap: 6px; padding: 4px 14px 0; background-color: var(--color-accordion-header-bg); }
     .copy-text-pill { background: transparent; border: none; color: var(--color-accordion-title); opacity: 0.7; font-family: Arial, sans-serif; font-size: 10px; font-weight: 600; cursor: pointer; padding: 1px 4px; }
     .copy-text-pill:hover { opacity: 1; color: #2563eb; text-decoration: underline; }
@@ -3040,7 +3144,8 @@
     mark.search-highlight { background-color: var(--color-highlight-bg); color: var(--color-highlight-text); padding: 1px 3px; border-radius: 4px; }
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      .export-pdf-row, .search-section, .accordion-top-copy-strip { display: none !important; }
+      .export-pdf-row, .search-section, .accordion-top-copy-strip, .section-left-controls { display: none !important; }
+      .section-row-outer.hidden-by-parent { display: flex !important; }
       .accordion-item { break-inside: avoid; page-break-inside: avoid; }
       .accordion-panel { display: block !important; }
     }
@@ -3098,6 +3203,34 @@
       })(d);
       return d.innerHTML;
     }
+    function getSubtreeEnd(idx) {
+      const base = Math.max(0, Number(SECTIONS[idx]?.level) || 0);
+      let end = idx;
+      for (let i = idx + 1; i < SECTIONS.length; i++) {
+        if ((Math.max(0, Number(SECTIONS[i].level) || 0)) > base) end = i;
+        else break;
+      }
+      return end;
+    }
+    function isHiddenByAncestor(idx) {
+      const cur = Math.max(0, Number(SECTIONS[idx]?.level) || 0);
+      if (cur === 0) return false;
+      let minLvl = cur;
+      for (let i = idx - 1; i >= 0; i--) {
+        const lvl = Math.max(0, Number(SECTIONS[i].level) || 0);
+        if (lvl < minLvl) {
+          minLvl = lvl;
+          if (SECTIONS[i].childrenCollapsed) return true;
+          if (lvl === 0) break;
+        }
+      }
+      return false;
+    }
+    function toggleDescendants(idx) {
+      if (getSubtreeEnd(idx) <= idx) return;
+      SECTIONS[idx].childrenCollapsed = !Boolean(SECTIONS[idx].childrenCollapsed);
+      render();
+    }
     function render() {
       const list = document.getElementById("accordionsList");
       const status = document.getElementById("statusText");
@@ -3106,13 +3239,44 @@
       const rawQ = query.trim();
       let count = 0;
       SECTIONS.forEach((sec, idx) => {
+        const hiddenByParent = isHiddenByAncestor(idx);
         const match = !q || (sec.title || "").toLowerCase().includes(q) || stripHtml(sec.content || "").toLowerCase().includes(q);
         if (!match) return;
+        if (!q && hiddenByParent) {
+          const ghost = document.createElement("div");
+          ghost.className = "section-row-outer hidden-by-parent";
+          ghost.style.display = "none";
+          ghost.style.marginLeft = ((Math.max(0, Number(sec.level) || 0)) * 24) + "px";
+          ghost.innerHTML = '<article class="accordion-item open"><div class="accordion-trigger" style="font-family:' + esc(SEC_FONT) + ';font-size:' + SEC_TITLE_SZ + 'px"><span class="accordion-title-wrap"><span>' + esc(sec.title || "") + '</span></span></div><div class="accordion-panel" style="font-family:' + esc(SEC_FONT) + ';font-size:' + SEC_BODY_SZ + 'px">' + (sec.content || "") + '</div></article>';
+          list.appendChild(ghost);
+          return;
+        }
         count++;
         const open = q ? true : sec.isOpen;
+        const level = Math.max(0, Number(sec.level) || 0);
+        const hasChildren = getSubtreeEnd(idx) > idx;
+
+        const row = document.createElement("div");
+        row.className = "section-row-outer";
+        row.style.marginLeft = (level * 24) + "px";
+        row.style.width = "calc(100% - " + (level * 24) + "px)";
+
+        if (hasChildren) {
+          const leftBox = document.createElement("div");
+          leftBox.className = "section-left-controls";
+          const childrenVisible = !Boolean(sec.childrenCollapsed);
+          const btnChildren = document.createElement("button");
+          btnChildren.type = "button";
+          btnChildren.className = "children-collapse-btn" + (childrenVisible ? " all-open" : "");
+          btnChildren.title = childrenVisible ? "Ocultar hijos y subniveles" : "Mostrar hijos y subniveles";
+          btnChildren.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>';
+          btnChildren.onclick = () => toggleDescendants(idx);
+          leftBox.appendChild(btnChildren);
+          row.appendChild(leftBox);
+        }
+
         const art = document.createElement("article");
         art.className = "accordion-item" + (open ? " open" : "");
-        art.style.marginLeft = ((Number(sec.level) || 0) * 24) + "px";
 
         const strip = document.createElement("div");
         strip.className = "accordion-top-copy-strip";
@@ -3154,11 +3318,12 @@
         art.appendChild(strip);
         art.appendChild(btn);
         art.appendChild(panel);
-        list.appendChild(art);
+        row.appendChild(art);
+        list.appendChild(row);
       });
       status.textContent = q ? ("Mostrando " + count + " de " + SECTIONS.length + " secciones") : ("Total: " + SECTIONS.length + " secciones");
     }
-    function setAll(v) { SECTIONS.forEach(s => s.isOpen = v); render(); }
+    function setAll(v) { SECTIONS.forEach(s => { s.isOpen = v; if (v) s.childrenCollapsed = false; }); render(); }
     document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(); });
     render();
   <\/script>
@@ -3170,13 +3335,22 @@
     }
 
     function exportFinalPDF() {
-      const previousStates = appState.sections.map((s) => Boolean(s.isOpen));
-      appState.sections.forEach((s) => { s.isOpen = true; });
+      const previousStates = appState.sections.map((s) => ({
+        isOpen: Boolean(s.isOpen),
+        childrenCollapsed: Boolean(s.childrenCollapsed)
+      }));
+      appState.sections.forEach((s) => {
+        s.isOpen = true;
+        s.childrenCollapsed = false;
+      });
       renderPreviewAccordions();
       showToast("Preparando vista para guardar como PDF...");
 
       const restoreAccordions = () => {
-        appState.sections.forEach((s, idx) => { s.isOpen = previousStates[idx]; });
+        appState.sections.forEach((s, idx) => {
+          s.isOpen = previousStates[idx].isOpen;
+          s.childrenCollapsed = previousStates[idx].childrenCollapsed;
+        });
         renderPreviewAccordions();
         window.removeEventListener("afterprint", restoreAccordions);
       };
