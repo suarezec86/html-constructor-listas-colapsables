@@ -506,6 +506,8 @@
       line-height: 1.5;
       color: var(--color-subtitle);
       max-width: 760px;
+      min-width: 180px;
+      min-height: 30px;
       word-break: break-word;
     }
 
@@ -850,7 +852,9 @@
       gap: 12px;
     }
 
-    .section-row-outer { display:flex; align-items:flex-start; gap:6px; box-sizing:border-box; min-width:0; position:relative; transition:none; }
+    .section-row-outer { display:flex; align-items:flex-start; gap:6px; box-sizing:border-box; width:100%; min-width:0; padding-left:var(--section-indent, 0px); position:relative; transition:none; }
+    .section-row-outer:not(.is-editing) { padding-left: calc(var(--section-indent, 0px) + 28px); }
+    .section-row-outer:not(.is-editing) > .section-indent-controls { margin-left: -28px; }
     .section-row-outer.is-editing { display:grid; grid-template-columns:22px minmax(0,1fr) 22px; align-items:start; gap:6px; }
     .section-row-outer > .accordion-item { flex:1 1 auto; width:100%; min-width:0; box-sizing:border-box; }
     .section-row-outer.is-editing > .accordion-item { grid-column:2; flex:initial; width:100%; }
@@ -1323,6 +1327,10 @@
         max-width: 100% !important;
         padding: 20px 16px !important;
       }
+      .section-row-outer,
+      .section-row-outer:not(.is-editing) {
+        padding-left: var(--section-indent, 0px) !important;
+      }
       .accordion-item {
         break-inside: avoid;
         page-break-inside: avoid;
@@ -1371,6 +1379,7 @@
           <div class="toolbar-action"><button type="button" class="viewer-outline-btn" onclick="exportFinalPDF()" title="Descargar documento PDF" aria-label="Descargar PDF"><span class="lucide-icon" data-icon="file-pdf"></span><span>Descargar PDF</span></button></div>
           <div class="toolbar-action"><button type="button" class="viewer-outline-btn" onclick="exportProjectJSON()" title="Guardar proyecto JSON" aria-label="Guardar JSON"><span class="lucide-icon" data-icon="save"></span><span>Guardar JSON</span></button></div>
           <div class="toolbar-action"><button type="button" class="viewer-outline-btn" onclick="document.getElementById('importJsonInput').click()" title="Cargar proyecto JSON" aria-label="Cargar JSON"><span class="lucide-icon" data-icon="folder-open"></span><span>Cargar JSON</span></button></div>
+          <div class="toolbar-action"><button type="button" class="viewer-outline-btn" onclick="resetToEmptyTemplate()" title="Restablecer plantilla vacía por defecto" aria-label="Reset"><span class="lucide-icon" data-icon="rotate-ccw"></span><span>Reset</span></button></div>
           <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
           <div class="toolbar-switch-group"><button type="button" class="mode-switch-control" id="themeToggleBtn" role="switch" aria-checked="false" onclick="togglePanelTheme()" title="Cambiar entre tema claro y oscuro"><span class="mode-switch-topline"><span class="lucide-icon" data-icon="moon"></span><span class="mode-switch-track" aria-hidden="true"></span></span><span class="mode-switch-label" id="themeToggleLabel">Modo claro</span></button></div>
           <div class="toolbar-switch-group"><button type="button" class="mode-switch-control" id="editModeToggleBtn" role="switch" aria-checked="true" onclick="toggleEditMode()" title="Activar o desactivar las herramientas de edición"><span class="mode-switch-topline"><span class="lucide-icon" data-icon="pencil"></span><span class="mode-switch-track" aria-hidden="true"></span></span><span class="mode-switch-label" id="editModeToggleLabel">Modo edición</span></button></div>
@@ -1431,10 +1440,10 @@
             <div class="search-status-group">
               <span id="searchStatusText">Mostrando todas las secciones</span>
               <button type="button" class="font-trigger-btn edit-only-control" id="sectionsFontBtn" onclick="toggleFontPopover('sections')" title="Cambiar fuente" aria-label="Cambiar fuente"><span class="lucide-icon" data-icon="type"></span></button>
-              <button type="button" class="numerals-switch-control edit-only-control" id="numeralsTrigger" role="switch" aria-checked="true" onclick="toggleHierarchyNumbers()" title="Mostrar u ocultar numerales">
+              <button type="button" class="numerals-switch-control" id="numeralsTrigger" role="switch" aria-checked="true" onclick="toggleHierarchyNumbers()" title="Mostrar u ocultar numerales">
                 <span class="numerals-switch-track" aria-hidden="true"></span><span>Numerales</span>
               </button>
-              <button type="button" class="numerals-switch-control edit-only-control" id="moduleSvgsTrigger" role="switch" aria-checked="true" onclick="toggleModuleSvgs()" title="Mostrar u ocultar viñetas e íconos SVG">
+              <button type="button" class="numerals-switch-control" id="moduleSvgsTrigger" role="switch" aria-checked="true" onclick="toggleModuleSvgs()" title="Mostrar u ocultar viñetas e íconos SVG">
                 <span class="numerals-switch-track" aria-hidden="true"></span><span>Íconos</span>
               </button>
             </div>
@@ -1548,6 +1557,48 @@
       ]}
     ];
 
+    const EMPTY_TEMPLATE_STATE = {
+      panelTheme: "dark",
+      editMode: true,
+      title: "Título",
+      subtitle: "Subtítulo",
+      logoType: "svg",
+      logoData: DEFAULT_SVG_LOGO,
+      logoVisible: true,
+      logoSize: 36,
+      fontFamily: "CIBFont Sans",
+      sectionTypography: {
+        fontFamily: "CIBFont Sans",
+        titleSize: 17,
+        contentSize: 14.5
+      },
+      headerTypography: {
+        title: { fontFamily: "Arial", size: 43 },
+        subtitle: { fontFamily: "Arial", size: 19.5 },
+        disclaimer: { fontFamily: "Arial", size: 17 },
+        search: { fontFamily: "Arial", size: 16 }
+      },
+      disclaimer: "Notas al pie",
+      searchPlaceholder: "Buscar...",
+      colors: { ...DEFAULT_COLORS },
+      sections: [
+        {
+          id: "sec-1",
+          title: "Sección 1",
+          content: "<p>Detalle de sección 1</p>",
+          isOpen: true,
+          childrenCollapsed: false,
+          level: 0,
+          iconVisible: true,
+          svgIcon: "",
+          titleFontFamily: "CIBFont Sans",
+          titleFontSize: 17,
+          contentFontFamily: "CIBFont Sans",
+          contentFontSize: 15.5
+        }
+      ]
+    };
+
     const DEFAULT_STATE = {
       panelTheme: "dark",
       editMode: true,
@@ -1605,6 +1656,10 @@
     };
 
     let appState = loadInitialState();
+    const IS_EXPORTED_READONLY = window.__READONLY_EXPORT__ === true;
+    if (IS_EXPORTED_READONLY) {
+      appState.editMode = false;
+    }
     let currentSearchQuery = "";
     let activeFontPopoverKey = null;
     let showHierarchyNumbers = true;
@@ -1650,6 +1705,7 @@
         level: Math.max(0, Number(section.level) || 0),
         childrenCollapsed: Boolean(section.childrenCollapsed),
         iconVisible: section.iconVisible !== false,
+        bodyVisible: section.bodyVisible !== false,
         titleFontFamily: section.titleFontFamily || "CIBFont Sans",
         titleFontSize: Number(section.titleFontSize) || 17,
         contentFontFamily: section.contentFontFamily || "CIBFont Sans",
@@ -1658,6 +1714,13 @@
     }
 
     function loadInitialState() {
+      if (window.__EMBEDDED_STATE__) {
+        const embedded = JSON.parse(JSON.stringify(window.__EMBEDDED_STATE__));
+        if (Array.isArray(embedded.sections)) {
+          embedded.sections = embedded.sections.map(normalizeSection);
+        }
+        return embedded;
+      }
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1744,6 +1807,19 @@
     }
 
     function applyEditModeUI() {
+      if (IS_EXPORTED_READONLY) {
+        const editToggleGroup = document.getElementById("editModeToggleBtn")?.closest(".toolbar-switch-group");
+        if (editToggleGroup) editToggleGroup.style.display = "none";
+        const loadJsonBtn = document.querySelector('button[onclick*="importJsonInput"]');
+        if (loadJsonBtn) {
+          const actionWrap = loadJsonBtn.closest(".toolbar-action");
+          if (actionWrap) actionWrap.remove();
+          else loadJsonBtn.remove();
+        }
+        const importInput = document.getElementById("importJsonInput");
+        if (importInput) importInput.remove();
+        appState.editMode = false;
+      }
       const isEdit = Boolean(appState.editMode);
       const btn = document.getElementById("editModeToggleBtn");
       if (btn) {
@@ -1771,6 +1847,8 @@
           el.textContent = "";
           el.dispatchEvent(new Event("input", {bubbles:true}));
         });
+        const eraserBtn = el.parentElement?.querySelector(".textarea-eraser-btn");
+        if (eraserBtn) eraserBtn.style.display = isEdit ? "" : "none";
       });
 
       if (!isEdit) {
@@ -1784,6 +1862,7 @@
     }
 
     function toggleEditMode() {
+      if (IS_EXPORTED_READONLY) return;
       appState.editMode = !appState.editMode;
       applyEditModeUI();
       renderPreviewAccordions();
@@ -2277,8 +2356,12 @@
     }
 
     function addNewSection(afterIndex = null) {
-      const base = Number.isInteger(afterIndex) ? appState.sections[afterIndex] : null;
-      const insertAt = Number.isInteger(afterIndex) ? afterIndex + 1 : appState.sections.length;
+      const hasAfter = Number.isInteger(afterIndex) && afterIndex >= 0 && afterIndex < appState.sections.length;
+      const base = hasAfter ? appState.sections[afterIndex] : null;
+      const baseLevel = base ? Math.max(0, Number(base.level) || 0) : 0;
+      const baseHasChildren = hasAfter ? hasDirectChildren(afterIndex) : false;
+      const newLevel = base ? (baseHasChildren ? baseLevel + 1 : baseLevel) : 0;
+      const insertAt = hasAfter ? afterIndex + 1 : appState.sections.length;
       const nextNum = appState.sections.length + 1;
       if (base && base.childrenCollapsed) {
         base.childrenCollapsed = false;
@@ -2286,7 +2369,7 @@
       appState.sections.splice(insertAt, 0, {
         id: "sec-" + Date.now() + "-" + Math.random().toString(16).slice(2,6),
         title: `${nextNum}. Nueva Sección de Proceso`,
-        level: base ? Math.max(0, Number(base.level) || 0) : 0,
+        level: newLevel,
         iconVisible: true,
         bodyVisible: true,
         svgIcon: "",
@@ -2301,6 +2384,31 @@
       renderPreviewAccordions();
       saveStateToStorage();
       showToast("Sección agregada");
+    }
+
+    function resetToEmptyTemplate() {
+      const currentTheme = appState.panelTheme;
+      appState = JSON.parse(JSON.stringify(EMPTY_TEMPLATE_STATE));
+      appState.panelTheme = currentTheme === "light" ? "light" : "dark";
+      activeFontPopoverKey = null;
+      logoDrawerOpen = false;
+      placeholderDrawerOpen = false;
+      openSectionSvgDrawers.clear();
+      rawHtmlSections.clear();
+      currentSearchQuery = "";
+      const searchInput = document.getElementById("previewSearchInput");
+      if (searchInput) searchInput.value = "";
+      const clearBtn = document.getElementById("searchClearBtn");
+      if (clearBtn) clearBtn.classList.remove("visible");
+
+      applyPanelTheme();
+      renderColorsControls();
+      applyAllColorsToCSS();
+      applyEditModeUI();
+      renderPreviewHeader();
+      renderPreviewAccordions();
+      saveStateToStorage();
+      showToast("Plantilla vacía restaurada");
     }
 
     function createElementPalette(parent, initialColor, onColor, label="Cambiar color") {
@@ -2455,7 +2563,7 @@
       wrap.appendChild(field);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "textarea-eraser-btn";
+      btn.className = "textarea-eraser-btn edit-only-control";
       btn.title = "Borrar contenido";
       btn.setAttribute("aria-label", "Borrar contenido");
       btn.innerHTML = lucide("eraser", 15);
@@ -2494,10 +2602,12 @@
         const hasChildren = hasDirectChildren(idx);
 
         const outerRow = document.createElement("div");
+        const indentPx = level * 24;
         outerRow.className = "section-row-outer" + (isEdit ? " is-editing" : "");
-        outerRow.style.setProperty("--section-indent", `${level * 24}px`);
-        outerRow.style.marginLeft = `${level * 24}px`;
-        outerRow.style.width = `calc(100% - ${level * 24}px)`;
+        outerRow.dataset.level = String(level);
+        outerRow.style.setProperty("--section-indent", `${indentPx}px`);
+        outerRow.style.marginLeft = "0px";
+        outerRow.style.width = "100%";
 
         if (isEdit || hasChildren) {
           const indentBox = document.createElement("div");
@@ -2546,7 +2656,7 @@
         const topCopyStrip = document.createElement("div");
         topCopyStrip.className = "accordion-top-copy-strip";
 
-        if (isEdit) {
+        {
           const hierarchyNumber = getSectionHierarchyNumbers()[idx];
           const numberTag = document.createElement("span");
           numberTag.className = "section-hierarchy-number" + (showHierarchyNumbers ? "" : " numerals-hidden");
@@ -2944,7 +3054,7 @@
     function toggleAllAccordions(expand) {
       appState.sections.forEach((s) => {
         s.isOpen = expand;
-        if (expand) s.childrenCollapsed = false;
+        s.childrenCollapsed = !expand;
       });
       renderPreviewAccordions();
       saveStateToStorage();
@@ -2995,343 +3105,95 @@
     }
 
     function exportFinalHTML() {
-      const c = { ...DEFAULT_COLORS, ...(appState.colors || {}) };
-      const hasLogo = appState.logoType !== "none" && Boolean(appState.logoData);
-      const showLogoGraphic = hasLogo && appState.logoVisible !== false;
-      const hasDisclaimer = Boolean(appState.disclaimer && appState.disclaimer.trim());
-      const ht = appState.headerTypography || DEFAULT_STATE.headerTypography;
-      const st = appState.sectionTypography || DEFAULT_STATE.sectionTypography;
+      const clone = document.documentElement.cloneNode(true);
 
-      let logoMarkup = "";
-      if (showLogoGraphic) {
-        if (appState.logoType === "svg") {
-          logoMarkup = `<div class="doc-logo-wrapper" style="width:${appState.logoSize || 36}px;color:${escapeHTML(appState.logoColor || "inherit")}">${appState.logoData}</div>`;
-        } else {
-          logoMarkup = `<div class="doc-logo-wrapper" style="color:${escapeHTML(appState.logoColor || "inherit")}"><img src="${escapeHTML(appState.logoData)}" alt="Logo" style="width:${appState.logoSize || 36}px" /></div>`;
-        }
-      }
+      // Limpiar los nodos dinámicos para que el script los renderice limpios desde el estado guardado
+      const accList = clone.querySelector("#previewAccordionsList");
+      if (accList) accList.innerHTML = "";
 
-      const disclaimerBlockMarkup = (showLogoGraphic || hasDisclaimer)
-        ? `<section class="logo-disclaimer-card">
-            ${logoMarkup}
-            ${hasDisclaimer ? `<div class="doc-disclaimer-text" style="font-family:${escapeHTML(ht.disclaimer.fontFamily)};font-size:${Number(ht.disclaimer.size)}px">${escapeHTML(appState.disclaimer)}</div>` : ""}
-          </section>`
-        : "";
-
-      const sectionsDataJson = JSON.stringify(
-        appState.sections.map((s) => ({
-          title: s.title,
-          level: Math.max(0, Number(s.level) || 0),
-          svgIcon: s.svgIcon || "",
-          iconVisible: s.iconVisible !== false,
-          iconColor: s.iconColor || "",
-          bodyVisible: s.bodyVisible !== false,
-          content: s.content,
-          isOpen: Boolean(s.isOpen),
-          childrenCollapsed: Boolean(s.childrenCollapsed)
-        }))
-      ).replace(/<\/script>/gi, "<\\/script>");
-
-      const standaloneHTML = `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHTML(appState.title || "Procesos")}</title>
-  <style>
-    :root {
-      --color-page-bg: ${c.pageBg};
-      --color-card-bg: ${c.cardBg};
-      --color-title: ${c.titleColor};
-      --color-subtitle: ${c.subtitleColor};
-      --color-disclaimer-bg: ${c.disclaimerBg};
-      --color-disclaimer-border: ${c.disclaimerBorder};
-      --color-disclaimer-text: ${c.disclaimerText};
-      --color-search-bg: ${c.searchBg};
-      --color-search-border: ${c.searchBorder};
-      --color-search-text: ${c.searchText};
-      --color-accordion-header-bg: ${c.accordionHeaderBg};
-      --color-accordion-header-hover: ${c.accordionHeaderHover};
-      --color-accordion-title: ${c.accordionTitle};
-      --color-accordion-body-bg: ${c.accordionBodyBg};
-      --color-accordion-body-text: ${c.accordionBodyText};
-      --color-accordion-border: ${c.accordionBorder};
-      --color-accent: ${c.accentColor};
-      --color-highlight-bg: ${c.highlightBg};
-      --color-highlight-text: ${c.highlightText};
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "${appState.fontFamily || "CIBFont Sans"}", Arial, sans-serif;
-      background-color: var(--color-page-bg);
-      color: var(--color-title);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    .container {
-      width: 100%;
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 40px 20px 80px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-    .export-pdf-row { display: flex; justify-content: flex-end; width: 100%; }
-    .export-pdf-btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px;
-      border: 1px solid rgba(100,116,139,0.55); border-radius: 8px;
-      background: transparent; color: var(--color-title); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .export-pdf-btn:hover { border-color: #2563eb; color: #2563eb; background: rgba(37,99,235,0.08); }
-    .doc-header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .doc-title { font-weight: 800; letter-spacing: -0.025em; line-height: 1.18; color: var(--color-title); }
-    .doc-subtitle { color: var(--color-subtitle); max-width: 720px; }
-    .logo-disclaimer-card {
-      background-color: var(--color-disclaimer-bg); border: 1px solid var(--color-disclaimer-border);
-      border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; gap: 18px;
-    }
-    .doc-logo-wrapper { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .doc-logo-wrapper img, .doc-logo-wrapper svg { width: 100%; height: auto; border-radius: 8px; display: block; }
-    .doc-disclaimer-text { line-height: 1.55; color: var(--color-disclaimer-text); white-space: pre-wrap; }
-    .search-section { display: flex; flex-direction: column; gap: 10px; }
-    .search-bar-wrapper { position: relative; display: flex; align-items: center; }
-    .search-icon { position: absolute; left: 16px; color: var(--color-subtitle); pointer-events: none; display: flex; }
-    .search-input {
-      width: 100%; padding: 14px 42px 14px 46px; font-family: inherit;
-      background-color: var(--color-search-bg); color: var(--color-search-text);
-      border: 2px solid var(--color-search-border); border-radius: 12px;
-    }
-    .search-input:focus { outline: none; border-color: var(--color-accent); }
-    .search-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: var(--color-subtitle); padding: 0 4px; }
-    .link-btn { background: none; border: none; color: var(--color-accent); font-weight: 600; cursor: pointer; font-size: 0.84rem; }
-    .link-btn:hover { text-decoration: underline; }
-    .accordions-list { display: flex; flex-direction: column; gap: 12px; }
-    .section-row-outer { display: flex; align-items: flex-start; gap: 6px; box-sizing: border-box; min-width: 0; }
-    .section-left-controls { display: flex; flex-direction: column; gap: 3px; padding-top: 10px; width: 22px; flex-shrink: 0; }
-    .children-collapse-btn {
-      width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(100,116,139,0.45);
-      background: rgba(255,255,255,0.85); color: #111827; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; padding: 0;
-    }
-    .children-collapse-btn:hover { border-color: #2563eb; color: #2563eb; }
-    .children-collapse-btn svg { transition: transform 0.2s ease; }
-    .children-collapse-btn.all-open svg { transform: rotate(180deg); }
-    .accordion-item { flex: 1; min-width: 0; border: 1px solid var(--color-accordion-border); border-radius: 12px; overflow: hidden; background-color: var(--color-card-bg); }
-    .accordion-top-copy-strip { display: flex; justify-content: flex-end; gap: 6px; padding: 4px 14px 0; background-color: var(--color-accordion-header-bg); }
-    .copy-text-pill { background: transparent; border: none; color: var(--color-accordion-title); opacity: 0.7; font-family: Arial, sans-serif; font-size: 10px; font-weight: 600; cursor: pointer; padding: 1px 4px; }
-    .copy-text-pill:hover { opacity: 1; color: #2563eb; text-decoration: underline; }
-    .accordion-trigger {
-      width: 100%; text-align: left; background-color: var(--color-accordion-header-bg);
-      color: var(--color-accordion-title); border: none; padding: 4px 18px 14px;
-      font-weight: 700; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .accordion-trigger:hover { background-color: var(--color-accordion-header-hover); }
-    .accordion-title-wrap { display: flex; align-items: center; gap: 10px; }
-    .accordion-custom-svg { display: inline-flex; width: 24px; height: 24px; flex-shrink: 0; color: var(--color-accent); }
-    .accordion-custom-svg svg { width: 100%; height: 100%; display: block; }
-    .accordion-step-dot { width: 9px; height: 9px; border-radius: 50%; background-color: var(--color-accent); flex-shrink: 0; }
-    .accordion-chevron { width: 28px; height: 28px; border-radius: 8px; background: rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease; }
-    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
-    .accordion-panel { display: none; background-color: var(--color-accordion-body-bg); color: var(--color-accordion-body-text); padding: 16px 20px 18px; border-top: 1px solid var(--color-accordion-border); line-height: 1.65; }
-    .accordion-item.open .accordion-panel { display: block; }
-    .accordion-panel p { margin-bottom: 10px; }
-    .accordion-panel p:last-child { margin-bottom: 0; }
-    .accordion-panel ul, .accordion-panel ol { display: block; list-style-position: outside; padding-left: 22px; margin: 8px 0; }
-    .accordion-panel ol { list-style-type: decimal; }
-    .accordion-panel ul { list-style-type: disc; }
-    .accordion-panel li { display: list-item; margin-bottom: 4px; }
-    mark.search-highlight { background-color: var(--color-highlight-bg); color: var(--color-highlight-text); padding: 1px 3px; border-radius: 4px; }
-    @media print {
-      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      .export-pdf-row, .search-section, .accordion-top-copy-strip, .section-left-controls { display: none !important; }
-      .section-row-outer.hidden-by-parent { display: flex !important; }
-      .accordion-item { break-inside: avoid; page-break-inside: avoid; }
-      .accordion-panel { display: block !important; }
-    }
-    @media (max-width: 640px) { .logo-disclaimer-card { flex-direction: column; text-align: center; } }
-  </style>
-</head>
-<body>
-  <main class="container">
-    <div class="export-pdf-row">
-      <button type="button" class="export-pdf-btn" onclick="window.print()">Exportar a PDF</button>
-    </div>
-    <header class="doc-header">
-      <h1 class="doc-title" style="font-family:${escapeHTML(ht.title.fontFamily)};font-size:${Number(ht.title.size)}px">${escapeHTML(appState.title || "Título")}</h1>
-      ${appState.subtitle ? `<p class="doc-subtitle" style="font-family:${escapeHTML(ht.subtitle.fontFamily)};font-size:${Number(ht.subtitle.size)}px">${escapeHTML(appState.subtitle)}</p>` : ""}
-    </header>
-    ${disclaimerBlockMarkup}
-    <section class="search-section">
-      <div class="search-bar-wrapper">
-        <span class="search-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
-        <input type="search" id="searchInput" class="search-input" placeholder="${escapeHTML(appState.searchPlaceholder || "Buscar...")}" style="font-family:${escapeHTML(ht.search.fontFamily)};font-size:${Number(ht.search.size)}px" />
-      </div>
-      <div class="search-meta">
-        <span id="statusText"></span>
-        <div>
-          <button type="button" class="link-btn" onclick="setAll(true)">Expandir todo</button>
-          <span> · </span>
-          <button type="button" class="link-btn" onclick="setAll(false)">Colapsar todo</button>
-        </div>
-      </div>
-    </section>
-    <section class="accordions-list" id="accordionsList"></section>
-  </main>
-  <script>
-    const SECTIONS = ${sectionsDataJson};
-    const SEC_FONT = ${JSON.stringify(String(st.fontFamily || "CIBFont Sans"))};
-    const SEC_TITLE_SZ = ${Number(st.titleSize) || 17};
-    const SEC_BODY_SZ = ${Number(st.contentSize) || 14.5};
-    let query = "";
-    function stripHtml(h) { const d = document.createElement("div"); d.innerHTML = h; return d.textContent || ""; }
-    function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-    function escRx(s) { return s.replace(/[.*+?^\${}()|[\\]\\\\]/g, "\\\\$&"); }
-    function highlightText(t, q) { return q ? esc(t).replace(new RegExp("(" + escRx(q) + ")", "gi"), '<mark class="search-highlight">$1</mark>') : esc(t); }
-    function highlightHtml(h, q) {
-      if (!q) return h;
-      const d = document.createElement("div"); d.innerHTML = h;
-      const rx = new RegExp("(" + escRx(q) + ")", "gi");
-      (function walk(n) {
-        if (n.nodeType === 3 && rx.test(n.nodeValue)) {
-          const s = document.createElement("span");
-          s.innerHTML = esc(n.nodeValue).replace(rx, '<mark class="search-highlight">$1</mark>');
-          n.parentNode.replaceChild(s, n);
-        } else if (n.nodeType === 1 && n.nodeName !== "MARK") {
-          Array.from(n.childNodes).forEach(walk);
-        }
-      })(d);
-      return d.innerHTML;
-    }
-    function getSubtreeEnd(idx) {
-      const base = Math.max(0, Number(SECTIONS[idx]?.level) || 0);
-      let end = idx;
-      for (let i = idx + 1; i < SECTIONS.length; i++) {
-        if ((Math.max(0, Number(SECTIONS[i].level) || 0)) > base) end = i;
-        else break;
-      }
-      return end;
-    }
-    function isHiddenByAncestor(idx) {
-      const cur = Math.max(0, Number(SECTIONS[idx]?.level) || 0);
-      if (cur === 0) return false;
-      let minLvl = cur;
-      for (let i = idx - 1; i >= 0; i--) {
-        const lvl = Math.max(0, Number(SECTIONS[i].level) || 0);
-        if (lvl < minLvl) {
-          minLvl = lvl;
-          if (SECTIONS[i].childrenCollapsed) return true;
-          if (lvl === 0) break;
-        }
-      }
-      return false;
-    }
-    function toggleDescendants(idx) {
-      if (getSubtreeEnd(idx) <= idx) return;
-      SECTIONS[idx].childrenCollapsed = !Boolean(SECTIONS[idx].childrenCollapsed);
-      render();
-    }
-    function render() {
-      const list = document.getElementById("accordionsList");
-      const status = document.getElementById("statusText");
-      list.innerHTML = "";
-      const q = query.trim().toLowerCase();
-      const rawQ = query.trim();
-      let count = 0;
-      SECTIONS.forEach((sec, idx) => {
-        const hiddenByParent = isHiddenByAncestor(idx);
-        const match = !q || (sec.title || "").toLowerCase().includes(q) || stripHtml(sec.content || "").toLowerCase().includes(q);
-        if (!match) return;
-        if (!q && hiddenByParent) {
-          const ghost = document.createElement("div");
-          ghost.className = "section-row-outer hidden-by-parent";
-          ghost.style.display = "none";
-          ghost.style.marginLeft = ((Math.max(0, Number(sec.level) || 0)) * 24) + "px";
-          ghost.innerHTML = '<article class="accordion-item open"><div class="accordion-trigger" style="font-family:' + esc(SEC_FONT) + ';font-size:' + SEC_TITLE_SZ + 'px"><span class="accordion-title-wrap"><span>' + esc(sec.title || "") + '</span></span></div><div class="accordion-panel" style="font-family:' + esc(SEC_FONT) + ';font-size:' + SEC_BODY_SZ + 'px">' + (sec.content || "") + '</div></article>';
-          list.appendChild(ghost);
-          return;
-        }
-        count++;
-        const open = q ? true : sec.isOpen;
-        const level = Math.max(0, Number(sec.level) || 0);
-        const hasChildren = getSubtreeEnd(idx) > idx;
-
-        const row = document.createElement("div");
-        row.className = "section-row-outer";
-        row.style.marginLeft = (level * 24) + "px";
-        row.style.width = "calc(100% - " + (level * 24) + "px)";
-
-        if (hasChildren) {
-          const leftBox = document.createElement("div");
-          leftBox.className = "section-left-controls";
-          const childrenVisible = !Boolean(sec.childrenCollapsed);
-          const btnChildren = document.createElement("button");
-          btnChildren.type = "button";
-          btnChildren.className = "children-collapse-btn" + (childrenVisible ? " all-open" : "");
-          btnChildren.title = childrenVisible ? "Ocultar hijos y subniveles" : "Mostrar hijos y subniveles";
-          btnChildren.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>';
-          btnChildren.onclick = () => toggleDescendants(idx);
-          leftBox.appendChild(btnChildren);
-          row.appendChild(leftBox);
-        }
-
-        const art = document.createElement("article");
-        art.className = "accordion-item" + (open ? " open" : "");
-
-        const strip = document.createElement("div");
-        strip.className = "accordion-top-copy-strip";
-        const bPlain = document.createElement("button");
-        bPlain.type = "button";
-        bPlain.className = "copy-text-pill";
-        bPlain.textContent = "Copiar texto";
-        bPlain.onclick = () => navigator.clipboard?.writeText((sec.title || "") + "\\n\\n" + stripHtml(sec.content || ""));
-        const bHtml = document.createElement("button");
-        bHtml.type = "button";
-        bHtml.className = "copy-text-pill";
-        bHtml.textContent = "Copiar HTML";
-        bHtml.onclick = () => navigator.clipboard?.writeText("<h2>" + esc(sec.title || "") + "</h2>\\n" + (sec.content || ""));
-        strip.appendChild(bPlain);
-        strip.appendChild(bHtml);
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "accordion-trigger";
-        btn.style.fontFamily = '"' + SEC_FONT + '", Arial, sans-serif';
-        btn.style.fontSize = SEC_TITLE_SZ + "px";
-        btn.setAttribute("aria-expanded", open ? "true" : "false");
-        const iconLead = (sec.iconVisible === false) ? "" : ((sec.svgIcon && sec.svgIcon.trim()) ? '<span class="accordion-custom-svg" aria-hidden="true" style="color:' + esc(sec.iconColor || "") + '">' + sec.svgIcon.trim() + '</span>' : '<span class="accordion-step-dot" style="background-color:' + esc(sec.iconColor || "var(--color-accent)") + '"></span>');
-        btn.innerHTML = '<span class="accordion-title-wrap">' + iconLead + '<span>' + highlightText(sec.title || "", rawQ) + '</span></span><span class="accordion-chevron" aria-hidden="true">⌄</span>';
-        btn.addEventListener("click", () => {
-          const next = !art.classList.contains("open");
-          art.classList.toggle("open", next);
-          btn.setAttribute("aria-expanded", next ? "true" : "false");
-          SECTIONS[idx].isOpen = next;
-        });
-
-        const panel = document.createElement("div");
-        panel.className = "accordion-panel";
-        if (sec.bodyVisible === false) panel.style.display = "none";
-        panel.style.fontFamily = '"' + SEC_FONT + '", Arial, sans-serif';
-        panel.style.fontSize = SEC_BODY_SZ + "px";
-        panel.innerHTML = highlightHtml(sec.content || "", rawQ);
-
-        art.appendChild(strip);
-        art.appendChild(btn);
-        art.appendChild(panel);
-        row.appendChild(art);
-        list.appendChild(row);
+      clone.querySelectorAll(".section-row-outer").forEach((row) => {
+        const lvl = Math.max(0, Number(row.dataset.level || 0));
+        const px = lvl * 24;
+        row.style.setProperty("--section-indent", `${px}px`);
+        row.style.marginLeft = "0px";
+        row.style.width = "100%";
       });
-      status.textContent = q ? ("Mostrando " + count + " de " + SECTIONS.length + " secciones") : ("Total: " + SECTIONS.length + " secciones");
-    }
-    function setAll(v) { SECTIONS.forEach(s => { s.isOpen = v; if (v) s.childrenCollapsed = false; }); render(); }
-    document.getElementById("searchInput").addEventListener("input", (e) => { query = e.target.value; render(); });
-    render();
-  <\/script>
-</body>
-</html>`;
 
+      // Eliminar el botón de Cargar JSON y su input
+      const loadJsonBtn = clone.querySelector('button[onclick*="importJsonInput"]');
+      if (loadJsonBtn) {
+        const actionWrap = loadJsonBtn.closest(".toolbar-action");
+        if (actionWrap) actionWrap.remove();
+        else loadJsonBtn.remove();
+      }
+      const importInput = clone.querySelector("#importJsonInput");
+      if (importInput) importInput.remove();
+
+      // Eliminar el switch de Modo edición
+      const editBtn = clone.querySelector("#editModeToggleBtn");
+      if (editBtn) {
+        const grp = editBtn.closest(".toolbar-switch-group");
+        if (grp) grp.remove();
+      }
+
+      // Ocultar controles de edición, fuentes, paletas, ojitos y canecas desde CSS
+      const lockStyle = document.createElement("style");
+      lockStyle.textContent = `
+        .section-row-outer {
+          padding-left: calc(var(--section-indent, 0px) + 28px) !important;
+          margin-left: 0px !important;
+          width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        .section-row-outer > .section-indent-controls {
+          margin-left: -28px !important;
+        }
+        @media print {
+          .section-row-outer {
+            padding-left: var(--section-indent, 0px) !important;
+          }
+        }
+        .edit-only-control,
+        .font-trigger-btn,
+        .font-popover,
+        .element-palette-wrap,
+        .mini-icon-btn,
+        .section-outer-right-controls,
+        .add-section-inline-btn,
+        .add-section-bottom-btn,
+        .section-body-toolbar,
+        .section-svg-drawer,
+        .logo-editor-drawer,
+        .placeholder-edit-box,
+        .textarea-eraser-btn,
+        button[onclick="resetToEmptyTemplate()"],
+        button[onclick*="importJsonInput"] {
+          display: none !important;
+        }
+        .section-row-outer.is-editing {
+          display: flex !important;
+        }
+        .editable-inline[contenteditable="true"] {
+          outline: none !important;
+          cursor: default !important;
+        }
+      `;
+      clone.querySelector("head").appendChild(lockStyle);
+
+      // Inyectar el estado actual y activar el modo solo lectura
+      const safeState = JSON.stringify({ ...appState, editMode: false })
+        .replace(/<\/script>/gi, "<\\/script>");
+
+      const bootstrap = document.createElement("script");
+      bootstrap.textContent = `
+        window.__READONLY_EXPORT__ = true;
+        window.__EMBEDDED_STATE__ = ${safeState};
+      `;
+      clone.querySelector("head").appendChild(bootstrap);
+
+      const standaloneHTML = "<!DOCTYPE html>\n" + clone.outerHTML;
       downloadFile(standaloneHTML, "pagina-procesos.html", "text/html;charset=utf-8");
-      showToast("Archivo HTML final descargado");
+      showToast("Archivo HTML de solo lectura descargado");
     }
 
     function exportFinalPDF() {
@@ -3374,6 +3236,7 @@
 
     function bindImportJSON() {
       const input = document.getElementById("importJsonInput");
+      if (!input) return;
       input.addEventListener("change", (e) => {
         const file = e.target.files[0];
         if (!file) return;
