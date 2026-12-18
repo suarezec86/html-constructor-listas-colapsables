@@ -1528,6 +1528,63 @@
       highlightText: "#000000"
     };
 
+    const AI_GUIDE_CONTEXT = {
+      version: "1.0",
+      purpose: "Plantilla de exportación para constructor de procesos/listas colapsables.",
+      hierarchyRules: [
+        "sections es un arreglo plano ordenado; la jerarquía se infiere por 'level' (0 = padre/sección principal, 1 = hijo, 2+ = subnivel).",
+        "Un ítem con level: N pertenece al ítem más cercano anterior con level < N.",
+        "Usa level: 0 con bodyVisible: false cuando quieras un encabezado/agrupador sin cuerpo propio."
+      ],
+      fieldContracts: {
+        id: "Único en todo el documento (ej. sec-1 o sec-<epoch>-<4chars>).",
+        title: "Texto corto; si aplica numeración jerárquica (1, 1.1, 1.2), mantener coherencia con level.",
+        content: "HTML limpio (p, ul, ol, li, strong, code). Si bodyVisible es false, puede ir vacío o con nota interna.",
+        bodyVisible: "true muestra el cuerpo; false oculta el cuerpo y deja el nodo como título/contenedor.",
+        isOpen: "Estado inicial del acordeón propio.",
+        childrenCollapsed: "true colapsa los descendientes por defecto."
+      },
+      preserveByDefault: [
+        "panelTheme",
+        "logoType",
+        "logoData",
+        "logoVisible",
+        "logoSize",
+        "colors",
+        "fontFamily",
+        "sectionTypography",
+        "headerTypography"
+      ],
+      recommendedPatterns: {
+        proceso: "level 0 (etapa) -> level 1 (pasos/controles) -> level 2 (excepciones o comandos).",
+        catalogo: "level 0 (categoría con bodyVisible: false) -> level 1 (ítems con detalle)."
+      },
+      appCapabilities: {
+        toolbarActions: [
+          "Búsqueda en vivo con resaltado de coincidencias en títulos y cuerpos (expande secciones coincidentes).",
+          "Descargar HTML: genera un archivo HTML autocontenido en modo solo lectura con el estado embebido.",
+          "Descargar PDF: expande todas las secciones y abre el diálogo de impresión/PDF restaurando el estado previo.",
+          "Guardar JSON: exporta el proyecto con _aiGuide para asistir en el llenado o edición con IA.",
+          "Cargar JSON: importa un proyecto JSON y reemplaza el estado actual.",
+          "Reset: restablece la plantilla vacía por defecto conservando el tema actual.",
+          "Switch de tema claro/oscuro y switch de modo edición/lectura."
+        ],
+        headerAndBranding: [
+          "Edición directa de título, subtítulo, texto de aviso/disclaimer y placeholder de búsqueda.",
+          "Logo configurable como SVG inline o URL de imagen, con control de ancho, visibilidad y color.",
+          "Popovers tipográficos por bloque (título, subtítulo, disclaimer y secciones) y paletas HEX por elemento."
+        ],
+        hierarchyAndSections: [
+          "Indentación multinivel con propagación al subárbol (level 0, 1, 2+).",
+          "Numeración jerárquica automática (1, 1.1, 1.2) con toggle visible/oculto.",
+          "Colapso/expansión de descendientes por nodo y botones globales Expandir todo / Colapsar todo.",
+          "Visibilidad independiente del ícono/SVG y del cuerpo (bodyVisible) por sección.",
+          "Editor de cuerpo enriquecido (negrita, cursiva, subrayado, listas) + alternador de HTML crudo (</>) + copiar texto/HTML.",
+          "Reordenamiento de bloques completos hacia arriba/abajo, inserción inline y borrado seguro (bloquea si tiene hijos o es la última sección)."
+        ]
+      }
+    };
+
     const COLOR_SCHEMA = [
       { group: "General y Tipografía Superior", items: [
         { key: "pageBg", label: "Fondo general de la página", cssVar: "--color-page-bg" },
@@ -1590,6 +1647,7 @@
           childrenCollapsed: false,
           level: 0,
           iconVisible: true,
+          bodyVisible: true,
           svgIcon: "",
           titleFontFamily: "CIBFont Sans",
           titleFontSize: 17,
@@ -1632,6 +1690,7 @@
           childrenCollapsed: false,
           level: 0,
           iconVisible: true,
+          bodyVisible: true,
           svgIcon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot-message-square preview-icon\"><path d=\"M12 6V2H8\"/><path d=\"M15 11v2\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z\"/><path d=\"M9 11v2\"/></svg>",
           titleFontFamily: "CIBFont Sans",
           titleFontSize: 17,
@@ -1643,6 +1702,7 @@
           title: "2. Nueva Sección de Proceso",
           level: 0,
           iconVisible: true,
+          bodyVisible: true,
           svgIcon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot-message-square preview-icon\"><path d=\"M12 6V2H8\"/><path d=\"M15 11v2\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z\"/><path d=\"M9 11v2\"/></svg>",
           content: "<p>Describe aquí los pasos clave, responsables o criterios de esta sección. Usa los botones <b>Negrita</b> o <i>Cursiva</i> arriba para resaltar puntos importantes.</p>",
           isOpen: false,
@@ -1713,38 +1773,38 @@
       };
     }
 
+    function sanitizeImportedState(parsed) {
+      const { _aiGuide, ...cleanParsed } = parsed || {};
+      return {
+        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+        ...cleanParsed,
+        panelTheme: cleanParsed.panelTheme === "light" ? "light" : "dark",
+        editMode: cleanParsed.editMode !== false,
+        colors: { ...DEFAULT_COLORS, ...(cleanParsed.colors || {}) },
+        logoVisible: cleanParsed.logoVisible !== false,
+        sectionTypography: { ...DEFAULT_STATE.sectionTypography, ...(cleanParsed.sectionTypography || {}) },
+        headerTypography: {
+          ...DEFAULT_STATE.headerTypography,
+          ...(cleanParsed.headerTypography || {}),
+          title: { ...DEFAULT_STATE.headerTypography.title, ...(cleanParsed.headerTypography?.title || {}) },
+          subtitle: { ...DEFAULT_STATE.headerTypography.subtitle, ...(cleanParsed.headerTypography?.subtitle || {}) },
+          disclaimer: { ...DEFAULT_STATE.headerTypography.disclaimer, ...(cleanParsed.headerTypography?.disclaimer || {}) },
+          search: { ...DEFAULT_STATE.headerTypography.search, ...(cleanParsed.headerTypography?.search || {}) }
+        },
+        sections: Array.isArray(cleanParsed.sections)
+          ? cleanParsed.sections.map(normalizeSection)
+          : JSON.parse(JSON.stringify(DEFAULT_STATE.sections))
+      };
+    }
+
     function loadInitialState() {
       if (window.__EMBEDDED_STATE__) {
-        const embedded = JSON.parse(JSON.stringify(window.__EMBEDDED_STATE__));
-        if (Array.isArray(embedded.sections)) {
-          embedded.sections = embedded.sections.map(normalizeSection);
-        }
-        return embedded;
+        return sanitizeImportedState(JSON.parse(JSON.stringify(window.__EMBEDDED_STATE__)));
       }
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        return {
-          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-          ...parsed,
-          panelTheme: parsed.panelTheme === "light" ? "light" : "dark",
-          editMode: parsed.editMode !== false,
-          colors: { ...DEFAULT_COLORS, ...(parsed.colors || {}) },
-          logoVisible: parsed.logoVisible !== false,
-          sectionTypography: { ...DEFAULT_STATE.sectionTypography, ...(parsed.sectionTypography || {}) },
-          headerTypography: {
-            ...DEFAULT_STATE.headerTypography,
-            ...(parsed.headerTypography || {}),
-            title: { ...DEFAULT_STATE.headerTypography.title, ...(parsed.headerTypography?.title || {}) },
-            subtitle: { ...DEFAULT_STATE.headerTypography.subtitle, ...(parsed.headerTypography?.subtitle || {}) },
-            disclaimer: { ...DEFAULT_STATE.headerTypography.disclaimer, ...(parsed.headerTypography?.disclaimer || {}) },
-            search: { ...DEFAULT_STATE.headerTypography.search, ...(parsed.headerTypography?.search || {}) }
-          },
-          sections: Array.isArray(parsed.sections)
-            ? parsed.sections.map(normalizeSection)
-            : JSON.parse(JSON.stringify(DEFAULT_STATE.sections))
-        };
+        return sanitizeImportedState(JSON.parse(raw));
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
@@ -1752,7 +1812,8 @@
 
     function saveStateToStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const { _aiGuide, ...stateToSave } = appState;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
       } catch (e) {}
     }
 
@@ -3193,7 +3254,8 @@
       clone.querySelector("head").appendChild(lockStyle);
 
       // Inyectar el estado actual y activar el modo solo lectura
-      const safeState = JSON.stringify({ ...appState, editMode: false })
+      const { _aiGuide, ...stateForEmbed } = appState;
+      const safeState = JSON.stringify({ ...stateForEmbed, editMode: false })
         .replace(/<\/script>/gi, "<\\/script>");
 
       const bootstrap = document.createElement("script");
@@ -3240,10 +3302,19 @@
       }, 150);
     }
 
+    function buildExportableProjectJSON() {
+      const { _aiGuide, ...stateData } = appState;
+      return {
+        _aiGuide: JSON.parse(JSON.stringify(AI_GUIDE_CONTEXT)),
+        ...stateData
+      };
+    }
+
     function exportProjectJSON() {
-      const jsonStr = JSON.stringify(appState, null, 2);
+      const exportPayload = buildExportableProjectJSON();
+      const jsonStr = JSON.stringify(exportPayload, null, 2);
       downloadFile(jsonStr, "proyecto-procesos.json", "application/json;charset=utf-8");
-      showToast("Configuración guardada en JSON");
+      showToast("Configuración guardada en JSON (con _aiGuide)");
     }
 
     function bindImportJSON() {
@@ -3256,24 +3327,7 @@
         reader.onload = (ev) => {
           try {
             const parsed = JSON.parse(ev.target.result);
-            appState = {
-              ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-              ...parsed,
-              panelTheme: parsed.panelTheme === "light" ? "light" : "dark",
-              editMode: parsed.editMode !== false,
-              colors: { ...DEFAULT_COLORS, ...(parsed.colors || {}) },
-              logoVisible: parsed.logoVisible !== false,
-              sectionTypography: { ...DEFAULT_STATE.sectionTypography, ...(parsed.sectionTypography || {}) },
-              headerTypography: {
-                ...DEFAULT_STATE.headerTypography,
-                ...(parsed.headerTypography || {}),
-                title: { ...DEFAULT_STATE.headerTypography.title, ...(parsed.headerTypography?.title || {}) },
-                subtitle: { ...DEFAULT_STATE.headerTypography.subtitle, ...(parsed.headerTypography?.subtitle || {}) },
-                disclaimer: { ...DEFAULT_STATE.headerTypography.disclaimer, ...(parsed.headerTypography?.disclaimer || {}) },
-                search: { ...DEFAULT_STATE.headerTypography.search, ...(parsed.headerTypography?.search || {}) }
-              },
-              sections: Array.isArray(parsed.sections) ? parsed.sections.map(normalizeSection) : []
-            };
+            appState = sanitizeImportedState(parsed);
             activeFontPopoverKey = null;
             logoDrawerOpen = false;
             placeholderDrawerOpen = false;
