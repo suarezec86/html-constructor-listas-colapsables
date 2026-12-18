@@ -3,3 +3,5 @@
 *.html
 !index.html
 Ejemplos/
+.vercel
+Notas.txt
