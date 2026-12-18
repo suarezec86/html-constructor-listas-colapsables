@@ -1335,8 +1335,11 @@
         break-inside: avoid;
         page-break-inside: avoid;
       }
-      .accordion-panel {
+      .accordion-item:not(.body-hidden) .accordion-panel {
         display: block !important;
+      }
+      .accordion-item.body-hidden .accordion-panel {
+        display: none !important;
       }
     }
 
@@ -2716,7 +2719,7 @@
         }
 
         const item = document.createElement("article");
-        item.className = "accordion-item" + (shouldOpen ? " open" : "");
+        item.className = "accordion-item" + (shouldOpen ? " open" : "") + (sec.bodyVisible === false ? " body-hidden" : "");
 
         const topCopyStrip = document.createElement("div");
         topCopyStrip.className = "accordion-top-copy-strip";
@@ -3224,6 +3227,12 @@
         @media print {
           .section-row-outer {
             padding-left: var(--section-indent, 0px) !important;
+          }
+          .accordion-item:not(.body-hidden) .accordion-panel {
+            display: block !important;
+          }
+          .accordion-item.body-hidden .accordion-panel {
+            display: none !important;
           }
         }
         .edit-only-control,
