@@ -1703,7 +1703,7 @@
           "Numeración jerárquica automática (1, 1.1, 1.2) con toggle visible/oculto.",
           "Colapso/expansión de descendientes por nodo y botones globales Expandir todo / Colapsar todo.",
           "Visibilidad independiente del ícono/SVG y del cuerpo (bodyVisible) por sección.",
-          "Editor de cuerpo enriquecido (negrita, cursiva, subrayado, listas) + alternador de HTML crudo (</>) + copiar texto/HTML.",
+          "Editor de cuerpo enriquecido (negrita, cursiva, subrayado, justificación completa/izquierda/centro/derecha, listas) + alternador de HTML crudo (</>) + copiar texto/HTML.",
           "Reordenamiento de bloques completos hacia arriba/abajo, inserción inline y borrado seguro (bloquea si tiene hijos o es la última sección)."
         ]
       }
@@ -3085,15 +3085,57 @@
           bodyToolbar.appendChild(bodyPaletteMount);
 
           const fmtActions = [
-            { cmd: "bold", label: "N", style: "font-weight:800;" },
-            { cmd: "italic", label: "K", style: "font-style:italic;" },
-            { cmd: "underline", label: "S", style: "text-decoration:underline;" }
+            { cmd: "bold", label: "N", title: "Negrita", style: "font-weight:800;" },
+            { cmd: "italic", label: "K", title: "Cursiva", style: "font-style:italic;" },
+            { cmd: "underline", label: "S", title: "Subrayado", style: "text-decoration:underline;" }
           ];
           fmtActions.forEach((act) => {
             const b = document.createElement("button");
             b.type = "button";
             b.className = "body-fmt-btn";
+            b.title = act.title;
+            b.setAttribute("aria-label", act.title);
             b.innerHTML = `<span style="${act.style}">${act.label}</span>`;
+            b.onmousedown = (e) => {
+              e.preventDefault();
+              bodyEditable.focus();
+              document.execCommand(act.cmd, false, null);
+              appState.sections[idx].content = bodyEditable.innerHTML;
+              bodyRawHtml.value = bodyEditable.innerHTML;
+              saveStateToStorage();
+            };
+            bodyToolbar.appendChild(b);
+          });
+
+          const alignActions = [
+            {
+              cmd: "justifyFull",
+              title: "Justificación",
+              svg: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-align-justify preview-icon"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h18"/></svg>`
+            },
+            {
+              cmd: "justifyLeft",
+              title: "Justificación izquierda",
+              svg: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-align-justify-start preview-icon"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h10"/></svg>`
+            },
+            {
+              cmd: "justifyCenter",
+              title: "Justificación al centro",
+              svg: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-align-justify-center preview-icon"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M7 19h10"/></svg>`
+            },
+            {
+              cmd: "justifyRight",
+              title: "Justificación derecha",
+              svg: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-align-justify-end preview-icon"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M11 19h10"/></svg>`
+            }
+          ];
+          alignActions.forEach((act) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "body-fmt-btn";
+            b.title = act.title;
+            b.setAttribute("aria-label", act.title);
+            b.innerHTML = act.svg;
             b.onmousedown = (e) => {
               e.preventDefault();
               bodyEditable.focus();
