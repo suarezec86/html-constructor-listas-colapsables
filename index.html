@@ -2340,6 +2340,10 @@
     }
 
     function deleteSectionSafe(index) {
+      if (appState.sections.length <= 1) {
+        showToast("No se puede eliminar la única sección restante.", true);
+        return;
+      }
       if (hasDirectChildren(index)) {
         showToast("No se puede eliminar: tiene hijos. Desindente o reasigne los hijos antes.", true);
         return;
@@ -3015,6 +3019,14 @@
           container.appendChild(addChildBtn);
         }
       });
+
+      if (visibleCount === 1) {
+        const onlyDeleteBtn = container.querySelector(".outer-action-btn.delete");
+        if (onlyDeleteBtn) {
+          onlyDeleteBtn.disabled = true;
+          onlyDeleteBtn.title = "No se puede eliminar la única sección visible";
+        }
+      }
 
       if (visibleCount === 0) {
         container.innerHTML = `
