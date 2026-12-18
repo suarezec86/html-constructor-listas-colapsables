@@ -178,6 +178,13 @@
 
     .btn-sm:hover { background-color: var(--panel-surface-hover); }
 
+    .btn-sm.primary {
+      background-color: #2563EB;
+      border-color: #2563EB;
+      color: #FFFFFF;
+    }
+    .btn-sm.primary:hover { background-color: #1D4ED8; }
+
     .btn-sm.danger {
       background-color: rgba(239, 68, 68, 0.2);
       border-color: rgba(239, 68, 68, 0.55);
@@ -1216,6 +1223,73 @@
       color: var(--color-subtitle);
     }
 
+    /* Modal para configurar footer al exportar PDF */
+    .pdf-footer-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: Arial, sans-serif;
+    }
+    .pdf-footer-modal-backdrop.open {
+      display: flex;
+    }
+    .pdf-footer-modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #36383C;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pdf-footer-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pdf-footer-modal-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .pdf-footer-modal-label {
+      font-size: 12px;
+      color: #D1D5DB;
+    }
+    .pdf-footer-modal-input {
+      width: 100%;
+      background: #494B50;
+      color: #FFFFFF;
+      border: 1px solid #686B72;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .pdf-footer-modal-input:focus {
+      outline: none;
+      border-color: #FFC300;
+    }
+    .pdf-footer-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Footer de impresión (solo visible en @media print cuando tiene contenido) */
+    .print-page-footer {
+      display: none;
+    }
+
     /* Toast de notificación (esquina inferior derecha) */
     .toast-notification {
       position: fixed;
@@ -1289,6 +1363,9 @@
     .app-dark-theme .logo-editor-drawer textarea, .app-dark-theme .logo-editor-drawer input[type="text"], .app-dark-theme .section-svg-drawer textarea { background:#17191d; color:#f3f4f6; border-color:#555b66; }
 
     @media print {
+      @page {
+        margin: 14mm 12mm 18mm 12mm;
+      }
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -1311,6 +1388,7 @@
       .top-viewer-toolbar,
       .search-section,
       .toast-notification,
+      .pdf-footer-modal-backdrop,
       .accordion-top-copy-strip,
       .section-indent-controls,
       .section-outer-right-controls,
@@ -1325,7 +1403,7 @@
       }
       .preview-container {
         max-width: 100% !important;
-        padding: 20px 16px !important;
+        padding: 12px 10px 36px !important;
       }
       .section-row-outer,
       .section-row-outer:not(.is-editing) {
@@ -1340,6 +1418,22 @@
       }
       .accordion-item.body-hidden .accordion-panel {
         display: none !important;
+      }
+      .print-page-footer.has-text {
+        display: flex !important;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        justify-content: center;
+        align-items: center;
+        padding: 6px 12px;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        color: var(--color-subtitle);
+        background: var(--color-page-bg);
+        border-top: 1px solid rgba(100, 116, 139, 0.25);
+        z-index: 999;
       }
     }
 
@@ -1465,6 +1559,33 @@
     </main>
   </div>
 
+  <!-- Footer repetible en cada página al imprimir/exportar PDF -->
+  <div class="print-page-footer" id="printPageFooter" aria-hidden="true"></div>
+
+  <!-- Modal para ingresar texto del footer antes de exportar PDF -->
+  <div class="pdf-footer-modal-backdrop" id="pdfFooterModal" role="dialog" aria-modal="true" aria-labelledby="pdfFooterModalTitle">
+    <div class="pdf-footer-modal-card">
+      <div class="pdf-footer-modal-header">
+        <h3 id="pdfFooterModalTitle">Exportar a PDF</h3>
+        <button type="button" class="drawer-close-btn" onclick="closePdfFooterModal()" title="Cerrar" aria-label="Cerrar">✕</button>
+      </div>
+      <label class="pdf-footer-modal-label" for="pdfFooterTextInput">
+        Texto del footer para cada página (opcional; puedes dejarlo vacío):
+      </label>
+      <input
+        type="text"
+        id="pdfFooterTextInput"
+        class="pdf-footer-modal-input"
+        placeholder="Ej. Uso interno · Comunidad DataNFormulas"
+        autocomplete="off"
+      />
+      <div class="pdf-footer-modal-actions">
+        <button type="button" class="btn-sm" onclick="closePdfFooterModal()">Cancelar</button>
+        <button type="button" class="btn-sm primary" id="pdfFooterGenerateBtn" onclick="confirmPdfExportWithFooter()">Generar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Notificación flotante -->
   <div class="toast-notification" id="toastNotification" role="status" aria-live="polite"></div>
 
@@ -1566,7 +1687,7 @@
         toolbarActions: [
           "Búsqueda en vivo con resaltado de coincidencias en títulos y cuerpos (expande secciones coincidentes).",
           "Descargar HTML: genera un archivo HTML autocontenido en modo solo lectura con el estado embebido.",
-          "Descargar PDF: expande todas las secciones y abre el diálogo de impresión/PDF restaurando el estado previo.",
+          "Descargar PDF: solicita un footer opcional, expande todas las secciones y abre el diálogo de impresión/PDF restaurando el estado previo.",
           "Guardar JSON: exporta el proyecto con _aiGuide para asistir en el llenado o edición con IA.",
           "Cargar JSON: importa un proyecto JSON y reemplaza el estado actual.",
           "Reset: restablece la plantilla vacía por defecto conservando el tema actual.",
@@ -1729,6 +1850,8 @@
     let showModuleSvgs = true;
     let logoDrawerOpen = false;
     let placeholderDrawerOpen = false;
+    let lastPdfFooterText = "";
+    let pendingPdfRestoreCallback = null;
     const openSectionSvgDrawers = new Set();
     const rawHtmlSections = new Set();
 
@@ -1828,6 +1951,7 @@
       bindHeaderDirectEditing();
       bindSearchInput();
       bindImportJSON();
+      bindPdfFooterModalEvents();
       renderPreviewHeader();
       const logoPaletteMount = document.getElementById("logoPaletteMount");
       if (logoPaletteMount) createElementPalette(logoPaletteMount, appState.logoColor || "#000000", (hex) => {
@@ -1848,6 +1972,26 @@
       });
       renderPreviewAccordions();
     });
+
+    function bindPdfFooterModalEvents() {
+      const modal = document.getElementById("pdfFooterModal");
+      const input = document.getElementById("pdfFooterTextInput");
+      if (!modal || !input) return;
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closePdfFooterModal();
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          confirmPdfExportWithFooter();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closePdfFooterModal();
+        }
+      });
+    }
 
     function applyPanelTheme() {
       const isLight = appState.panelTheme === "light";
@@ -3187,6 +3331,14 @@
       const accList = clone.querySelector("#previewAccordionsList");
       if (accList) accList.innerHTML = "";
 
+      const cloneFooter = clone.querySelector("#printPageFooter");
+      if (cloneFooter) {
+        cloneFooter.textContent = "";
+        cloneFooter.classList.remove("has-text");
+      }
+      const cloneModal = clone.querySelector("#pdfFooterModal");
+      if (cloneModal) cloneModal.remove();
+
       clone.querySelectorAll(".section-row-outer").forEach((row) => {
         const lvl = Math.max(0, Number(row.dataset.level || 0));
         const px = lvl * 24;
@@ -3280,6 +3432,40 @@
     }
 
     function exportFinalPDF() {
+      const modal = document.getElementById("pdfFooterModal");
+      const input = document.getElementById("pdfFooterTextInput");
+      if (!modal || !input) {
+        runPrintWithFooter("");
+        return;
+      }
+      input.value = lastPdfFooterText;
+      modal.classList.add("open");
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 30);
+    }
+
+    function closePdfFooterModal() {
+      const modal = document.getElementById("pdfFooterModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    function confirmPdfExportWithFooter() {
+      const input = document.getElementById("pdfFooterTextInput");
+      const footerText = input ? input.value.trim() : "";
+      lastPdfFooterText = footerText;
+      closePdfFooterModal();
+      runPrintWithFooter(footerText);
+    }
+
+    function runPrintWithFooter(footerText) {
+      const footerEl = document.getElementById("printPageFooter");
+      if (footerEl) {
+        footerEl.textContent = footerText;
+        footerEl.classList.toggle("has-text", Boolean(footerText));
+      }
+
       const previousStates = appState.sections.map((s) => ({
         isOpen: Boolean(s.isOpen),
         childrenCollapsed: Boolean(s.childrenCollapsed)
@@ -3289,17 +3475,26 @@
         s.childrenCollapsed = false;
       });
       renderPreviewAccordions();
-      showToast("Preparando vista para guardar como PDF...");
+      showToast(footerText ? "Preparando PDF con footer..." : "Preparando vista para guardar como PDF...");
 
+      let restored = false;
       const restoreAccordions = () => {
+        if (restored) return;
+        restored = true;
         appState.sections.forEach((s, idx) => {
           s.isOpen = previousStates[idx].isOpen;
           s.childrenCollapsed = previousStates[idx].childrenCollapsed;
         });
+        if (footerEl) {
+          footerEl.textContent = "";
+          footerEl.classList.remove("has-text");
+        }
         renderPreviewAccordions();
         window.removeEventListener("afterprint", restoreAccordions);
+        pendingPdfRestoreCallback = null;
       };
 
+      pendingPdfRestoreCallback = restoreAccordions;
       window.addEventListener("afterprint", restoreAccordions);
       setTimeout(() => {
         try {
